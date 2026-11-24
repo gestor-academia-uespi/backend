@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, timedelta
 from io import StringIO
 
 from django.conf import settings
@@ -254,8 +254,8 @@ class CriarDadosDemoTests(TestCase):
     MODELS = [Usuario, Treinador, Aluno, HistoricoVinculo, GrupoMuscular, Exercicio, Plano,
               Matricula, FichaTreino, DiaTreino, ItemTreino, Frequencia]
 
-    def executar(self):
-        call_command('criar_dados_demo', stdout=StringIO())
+    def executar(self, *opcoes):
+        call_command('criar_dados_demo', *opcoes, stdout=StringIO())
 
     def contagens(self):
         return {model.__name__: model.objects.count() for model in self.MODELS}
@@ -308,3 +308,41 @@ class CriarDadosDemoTests(TestCase):
         admin = Usuario.objects.get(email='admin@demo.academia.local')
         self.assertTrue(admin.is_staff and admin.is_superuser)
         self.assertTrue(admin.check_password('demo12345'))
+
+    @override_settings(DEBUG=True)
+    def test_nao_sobrescreve_alteracoes_feitas_depois_da_criacao(self):
+        self.executar()
+        ana = self.aluno('ana')
+        matricula = Matricula.objects.get(aluno=ana)
+        ficha = FichaTreino.objects.get(aluno=ana, situacao='ATIVA')
+        dia = DiaTreino.objects.filter(ficha=ficha).first()
+        item = ItemTreino.objects.filter(dia=dia).first()
+
+        # Alterações como as que as telas ou o admin fariam:
+        Matricula.objects.filter(pk=matricula.pk).update(situacao=Matricula.Situacao.CANCELADA)
+        FichaTreino.objects.filter(pk=ficha.pk).update(data_validade=date(2030, 1, 1))
+        dia.grupos_musculares.set([])
+        ItemTreino.objects.filter(pk=item.pk).update(series=9)
+        Usuario.objects.filter(pk=ana.usuario_id).update(first_name='Alterado')
+
+        self.executar()  # rodar de novo NÃO deve desfazer nada
+        matricula.refresh_from_db()
+        ficha.refresh_from_db()
+        item.refresh_from_db()
+        ana.usuario.refresh_from_db()
+        self.assertEqual(matricula.situacao, Matricula.Situacao.CANCELADA)
+        self.assertEqual(ficha.data_validade, date(2030, 1, 1))
+        self.assertEqual(dia.grupos_musculares.count(), 0)
+        self.assertEqual(item.series, 9)
+        self.assertEqual(ana.usuario.first_name, 'Alterado')
+
+        self.executar('--redefinir-cenarios')  # só com a opção, os cenários são reaplicados
+        matricula.refresh_from_db()
+        ficha.refresh_from_db()
+        item.refresh_from_db()
+        ana.usuario.refresh_from_db()
+        self.assertEqual(matricula.situacao, Matricula.Situacao.ATIVA)
+        self.assertEqual(ficha.data_validade, timezone.localdate() + timedelta(days=30))
+        self.assertEqual(dia.grupos_musculares.count(), 2)
+        self.assertEqual(item.series, 9)                    # itens e dados pessoais nunca são tocados
+        self.assertEqual(ana.usuario.first_name, 'Alterado')

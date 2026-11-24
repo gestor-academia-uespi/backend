@@ -4,8 +4,12 @@ Uso:  python manage.py criar_dados_demo
       python manage.py criar_dados_demo --senha minhasenha
 
 Pode ser executado várias vezes: cada registro é procurado por uma chave natural (e-mail, CPF,
-CREF, nome...) e só é criado se ainda não existir. As datas das matrículas e fichas são
-recalculadas a partir de HOJE a cada execução, então os cenários continuam válidos com o tempo.
+CREF, nome...) e só é criado se ainda não existir. Registros que já existem NUNCA são alterados,
+então o que foi modificado pela interface ou pelo admin é preservado.
+
+As datas dos cenários são relativas a HOJE no momento em que são criadas; com o passar dos dias
+os cenários "envelhecem". Para reaplicar as datas e situações originais, use a opção
+--redefinir-cenarios (ela SOBRESCREVE alterações feitas nesses campos).
 
 Segurança: só roda com DEBUG=True (ambiente de desenvolvimento). Os e-mails usam o domínio
 reservado @demo.academia.local, o que identifica os dados como fictícios.
@@ -95,12 +99,16 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument('--senha', default='demo12345',
                             help='Senha dos usuários fictícios (padrão: demo12345).')
+        parser.add_argument('--redefinir-cenarios', action='store_true',
+                            help='Reaplica datas e situações dos cenários (matrículas, validade '
+                                 'das fichas e grupos dos dias), sobrescrevendo alterações nesses campos.')
 
     def handle(self, *args, **opcoes):
         if not settings.DEBUG:
             raise CommandError('Este comando só roda com DEBUG=True (ambiente de desenvolvimento).')
 
         self.senha = opcoes['senha']
+        self.redefinir = opcoes['redefinir_cenarios']
         self.hoje = timezone.localdate()
         self.criados = 0
         with transaction.atomic():
@@ -122,26 +130,28 @@ class Command(BaseCommand):
 
     # ------------------------------------------------------------------ utilitários
     def obter_ou_criar(self, model, busca, padroes=None, atualizar=None):
-        """Procura um registro por 'busca'; se não existir, cria com 'busca' + 'padroes'.
-        Se 'atualizar' for dado, atualiza esses campos do registro (existente ou novo).
+        """Procura um registro por 'busca'. Se não existir, cria com 'busca' + 'padroes' +
+        'atualizar'. Se já existir, NÃO altera nada, exceto os campos de 'atualizar' quando a
+        opção --redefinir-cenarios foi usada. Devolve (objeto, foi_criado).
         Usa filter().first() (e não get_or_create) para não quebrar se, por qualquer motivo,
         já houver dois registros iguais."""
         objeto = model.objects.filter(**busca).first()
         if objeto is None:
             objeto = model.objects.create(**busca, **(padroes or {}), **(atualizar or {}))
             self.criados += 1
-        elif atualizar:
+            return objeto, True
+        if atualizar and self.redefinir:
             for campo, valor in atualizar.items():
                 setattr(objeto, campo, valor)
             objeto.save()
-        return objeto
+        return objeto, False
 
     def data(self, dias):
         return self.hoje + timedelta(days=dias)
 
     # ------------------------------------------------------------------ catálogo e planos
     def criar_catalogo(self):
-        grupos = {nome: self.obter_ou_criar(GrupoMuscular, {'nome': nome}) for nome in GRUPOS}
+        grupos = {nome: self.obter_ou_criar(GrupoMuscular, {'nome': nome})[0] for nome in GRUPOS}
         for nome, grupo in EXERCICIOS:
             self.obter_ou_criar(Exercicio, {'nome': nome}, {'grupo_muscular': grupos[grupo]})
 
@@ -168,7 +178,7 @@ class Command(BaseCommand):
         treinadores = {}
         for prefixo, nome, sobrenome, cref in TREINADORES:
             usuario = self.criar_usuario(prefixo, nome, sobrenome, Usuario.Perfil.TREINADOR)
-            treinadores[prefixo] = self.obter_ou_criar(
+            treinadores[prefixo], _ = self.obter_ou_criar(
                 Treinador, {'usuario': usuario}, {'cref': cref, 'especialidade': 'Musculação'})
         return treinadores
 
@@ -176,7 +186,7 @@ class Command(BaseCommand):
     def criar_aluno(self, dados, treinadores):
         usuario = self.criar_usuario(dados['email'], dados['nome'], dados['sobrenome'],
                                      Usuario.Perfil.ALUNO)
-        aluno = self.obter_ou_criar(
+        aluno, _ = self.obter_ou_criar(
             Aluno, {'usuario': usuario},
             {'cpf': dados['cpf'], 'data_nascimento': self.data(-9000),
              'telefone': '86 99999-0000', 'consentimento_lgpd': True})
@@ -200,22 +210,22 @@ class Command(BaseCommand):
     def criar_matricula(self, aluno, especificacao):
         nome_plano, inicio, vencimento, situacao = especificacao
         plano = Plano.objects.get(nome=nome_plano)
-        # Datas sempre relativas a hoje; a matrícula é atualizada a cada execução.
+        # Datas relativas a hoje. Se a matrícula já existe, só muda com --redefinir-cenarios.
         self.obter_ou_criar(
             Matricula, {'aluno': aluno, 'plano': plano},
             atualizar={'data_inicio': self.data(inicio), 'data_vencimento': self.data(vencimento),
                        'situacao': situacao})
 
     def criar_ficha(self, aluno, treinador, dias_para_vencer):
-        ficha = self.obter_ou_criar(
+        ficha, _ = self.obter_ou_criar(
             FichaTreino, {'aluno': aluno, 'situacao': FichaTreino.Situacao.ATIVA},
-            {'treinador': treinador, 'data_inicio': self.data(-30)})
-        ficha.data_validade = self.data(dias_para_vencer)
-        ficha.save()
+            {'treinador': treinador, 'data_inicio': self.data(-30)},
+            atualizar={'data_validade': self.data(dias_para_vencer)})
         for dia_semana, (nome_treino, grupos, itens) in FICHA.items():
-            dia = self.obter_ou_criar(
+            dia, dia_criado = self.obter_ou_criar(
                 DiaTreino, {'ficha': ficha, 'dia_semana': dia_semana}, {'nome_treino': nome_treino})
-            dia.grupos_musculares.set(GrupoMuscular.objects.filter(nome__in=grupos))
+            if dia_criado or self.redefinir:
+                dia.grupos_musculares.set(GrupoMuscular.objects.filter(nome__in=grupos))
             for ordem, (exercicio, series, repeticoes, carga, descanso) in enumerate(itens, start=1):
                 self.obter_ou_criar(
                     ItemTreino, {'dia': dia, 'ordem': ordem},

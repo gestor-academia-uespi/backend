@@ -29,7 +29,11 @@ Usuários fictícios (senha `demo12345`, e-mails no domínio `@demo.academia.loc
 | `elisa` | Aluno | matrícula **trancada**, sem ficha |
 | `fabio` | Aluno | recém-cadastrado: sem treinador, sem matrícula |
 
-O comando pode ser executado quantas vezes quiser: não duplica registros.
+O comando pode ser executado quantas vezes quiser: não duplica registros e **não altera o que já
+existe** (o que você mudar pelas telas ou pelo admin é preservado; ele só recria o que foi apagado).
+As datas dos cenários são relativas ao dia em que foram criadas, então "envelhecem". Para
+reaplicar as datas e situações originais, use `python manage.py criar_dados_demo --redefinir-cenarios`
+(isso sobrescreve matrículas, validade das fichas e grupos dos dias dos alunos fictícios).
 
 ## 2. Apps
 
@@ -75,7 +79,9 @@ Acessos úteis (nomes dos relacionamentos):
 - **um dia da semana** por ficha;
 - **uma presença** por aluno por dia;
 - **um vínculo aberto** (sem `data_fim`) por aluno;
-- apagar algo em uso: quase todas as chaves são `PROTECT`. Não exclua registros, **inative**
+- apagar algo em uso: quase todas as chaves são `PROTECT`. As exceções são em cascata: apagar uma
+  ficha apaga seus dias e itens, e apagar um aluno apagaria seu histórico de vínculos. Mesmo assim,
+  não exclua registros, **inative**
   (`usuario.is_active = False`, `exercicio.ativo = False`, matrícula `CANCELADA`, ficha `HISTORICO`).
 
 **O código dos models já oferece** (use em vez de reescrever a regra):
@@ -102,6 +108,11 @@ Acessos úteis (nomes dos relacionamentos):
 - Validar formato de CPF e exigir o consentimento LGPD no cadastro do aluno.
 - Bloquear as telas do aluno quando `tem_matricula_vigente()` for falso (RN01).
 - Exercícios de uma ficha vêm do catálogo; mostre só `Exercicio` com `ativo=True`.
+- Administradores criados pelas telas precisam de `is_staff=True` para entrar em `/admin/`.
+- `LOGIN_URL` está definido como `/entrar/`: é para essa rota que `perfil_required` envia quem não
+  está logado. Crie a tela de login nela (ou altere `LOGIN_URL` em `config/settings.py`).
+- A validade padrão de uma ficha nova é de 45 dias (`VALIDADE_PADRAO_DIAS` em `treinos/models.py`),
+  editável pelo treinador.
 
 ## 5. Painel admin (`/admin/`)
 
