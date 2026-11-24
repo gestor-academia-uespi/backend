@@ -24,11 +24,32 @@ class DiaSemana(models.IntegerChoices):
     DOMINGO = 6, 'Domingo'
 
 
+class GrupoMuscular(models.Model):
+    """Região muscular trabalhada (Peito, Costas, Pernas...). Cadastrada uma única vez
+    e reaproveitada pelos exercícios do catálogo e pelos dias de treino."""
+
+    nome = models.CharField('nome', max_length=60, unique=True)
+
+    class Meta:
+        verbose_name = 'grupo muscular'
+        verbose_name_plural = 'grupos musculares'
+        ordering = ['nome']
+
+    def __str__(self):
+        return self.nome
+
+
 class Exercicio(models.Model):
     """Item do catálogo padrão mantido pelo administrador (RF19, RN09)."""
 
     nome = models.CharField('nome', max_length=120)
-    grupo_muscular = models.CharField('grupo muscular', max_length=60)
+    # Cada exercício trabalha um grupo principal. PROTECT: não se apaga um grupo em uso.
+    grupo_muscular = models.ForeignKey(
+        GrupoMuscular,
+        on_delete=models.PROTECT,
+        related_name='exercicios',
+        verbose_name='grupo muscular',
+    )
     forma_execucao = models.TextField('forma de execução', blank=True)
     link_midia = models.URLField('link de vídeo ou imagem', blank=True)
     # RN10: exercício usado em ficha não é excluído, apenas inativado.
@@ -97,6 +118,13 @@ class DiaTreino(models.Model):
     )
     dia_semana = models.IntegerField('dia da semana', choices=DiaSemana.choices)
     nome_treino = models.CharField('nome do treino', max_length=100)
+    # Um dia pode trabalhar várias regiões (Peito e Tríceps) e um grupo aparece em vários dias.
+    grupos_musculares = models.ManyToManyField(
+        GrupoMuscular,
+        blank=True,
+        related_name='dias',
+        verbose_name='grupos musculares',
+    )
 
     class Meta:
         verbose_name = 'dia de treino'

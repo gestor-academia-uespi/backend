@@ -1,13 +1,19 @@
 from django.contrib import admin
 
-from .models import DiaTreino, Exercicio, FichaTreino, ItemTreino
+from .models import DiaTreino, Exercicio, FichaTreino, GrupoMuscular, ItemTreino
+
+
+@admin.register(GrupoMuscular)
+class GrupoMuscularAdmin(admin.ModelAdmin):
+    list_display = ['nome']
+    search_fields = ['nome']
 
 
 @admin.register(Exercicio)
 class ExercicioAdmin(admin.ModelAdmin):
     list_display = ['nome', 'grupo_muscular', 'ativo']
     list_filter = ['grupo_muscular', 'ativo']
-    search_fields = ['nome', 'grupo_muscular']
+    search_fields = ['nome', 'grupo_muscular__nome']  # busca pelo nome do grupo, na tabela ligada
 
 
 class ItemTreinoInline(admin.TabularInline):
@@ -31,4 +37,5 @@ class FichaTreinoAdmin(admin.ModelAdmin):
 @admin.register(DiaTreino)
 class DiaTreinoAdmin(admin.ModelAdmin):
     list_display = ['ficha', 'dia_semana', 'nome_treino']
+    filter_horizontal = ['grupos_musculares']  # caixa dupla para escolher vários grupos
     inlines = [ItemTreinoInline]
