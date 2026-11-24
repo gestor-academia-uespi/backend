@@ -1,10 +1,12 @@
-from datetime import date
+from datetime import date, timedelta
 
 from django.db import IntegrityError, connection, transaction
 from django.db.migrations.executor import MigrationExecutor
 from django.db.models import ProtectedError
 from django.test import TestCase, TransactionTestCase
+from django.utils import timezone
 
+from accounts.fabricas import criar_aluno, criar_treinador
 from accounts.models import Aluno, Treinador, Usuario
 
 from .models import DiaSemana, DiaTreino, Exercicio, FichaTreino, GrupoMuscular
@@ -114,3 +116,36 @@ class MigracaoGruposMuscularesTests(TransactionTestCase):
             set(GrupoMuscular.objects.values_list('nome', flat=True)),
             {'Peito', 'Costas', 'Pernas e Glúteos', 'Não informado'},
         )
+
+
+class FichaTreinoRegrasTests(TestCase):
+    """Validade da ficha (RF06/RF13) e a regra de uma única ficha ativa por aluno (RN08)."""
+
+    def setUp(self):
+        self.treinador = criar_treinador()
+        self.aluno = criar_aluno(treinador=self.treinador)
+
+    def test_dias_para_vencer_e_vencida(self):
+        hoje = timezone.localdate()
+        ficha = FichaTreino.objects.create(
+            aluno=self.aluno, treinador=self.treinador, data_validade=hoje + timedelta(days=7))
+        self.assertEqual(ficha.dias_para_vencer(), 7)
+        self.assertFalse(ficha.esta_vencida())
+        ficha.data_validade = hoje  # no próprio dia da validade ainda vale
+        self.assertEqual(ficha.dias_para_vencer(), 0)
+        self.assertFalse(ficha.esta_vencida())
+        ficha.data_validade = hoje - timedelta(days=1)
+        self.assertEqual(ficha.dias_para_vencer(), -1)
+        self.assertTrue(ficha.esta_vencida())
+
+    def test_somente_uma_ficha_ativa_por_aluno(self):
+        FichaTreino.objects.create(aluno=self.aluno, treinador=self.treinador)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            FichaTreino.objects.create(aluno=self.aluno, treinador=self.treinador)
+
+    def test_fichas_historicas_podem_ser_varias(self):
+        for _ in range(2):
+            FichaTreino.objects.create(
+                aluno=self.aluno, treinador=self.treinador, situacao=FichaTreino.Situacao.HISTORICO)
+        FichaTreino.objects.create(aluno=self.aluno, treinador=self.treinador)
+        self.assertEqual(FichaTreino.objects.filter(aluno=self.aluno).count(), 3)

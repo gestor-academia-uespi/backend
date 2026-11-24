@@ -1,10 +1,17 @@
+from datetime import timedelta
+
 from django.conf import settings
 from django.contrib.staticfiles import finders
+from django.db import IntegrityError, transaction
 from django.http import HttpResponse
 from django.test import TestCase, override_settings
-from django.urls import include, path
+from django.urls import include, path, reverse
+from django.utils import timezone
 
-from .models import Usuario
+from treinos.models import FichaTreino
+
+from .fabricas import SENHA, criar_aluno, criar_treinador
+from .models import Aluno, HistoricoVinculo, Usuario
 from .permissions import perfil_required
 
 
@@ -103,3 +110,134 @@ class PerfilRequiredTests(TestCase):
         self.client.force_login(inativo)
         resposta = self.client.get('/teste/treinador/')
         self.assertEqual(resposta.status_code, 302)
+
+
+class TrocarTreinadorTests(TestCase):
+    """Aluno.trocar_treinador(): vínculo com histórico (RN03) e a constraint do banco (D11)."""
+
+    def setUp(self):
+        self.t1 = criar_treinador('t1@teste.com', '000001-G/PI')
+        self.t2 = criar_treinador('t2@teste.com', '000002-G/PI')
+        self.aluno = criar_aluno()
+        self.hoje = timezone.localdate()
+
+    def abertos(self):
+        return HistoricoVinculo.objects.filter(aluno=self.aluno, data_fim__isnull=True)
+
+    def test_primeiro_vinculo(self):
+        self.aluno.trocar_treinador(self.t1)
+        self.aluno.refresh_from_db()
+        self.assertEqual(self.aluno.treinador, self.t1)
+        self.assertEqual(self.abertos().get().treinador, self.t1)
+
+    def test_troca_fecha_o_vinculo_anterior_e_abre_um_novo(self):
+        self.aluno.trocar_treinador(self.t1, data=self.hoje - timedelta(days=30))
+        self.aluno.trocar_treinador(self.t2, data=self.hoje)
+        antigo = HistoricoVinculo.objects.get(aluno=self.aluno, treinador=self.t1)
+        self.assertEqual(antigo.data_fim, self.hoje)
+        self.assertEqual(self.abertos().get().treinador, self.t2)
+        self.assertEqual(HistoricoVinculo.objects.filter(aluno=self.aluno).count(), 2)
+        self.aluno.refresh_from_db()
+        self.assertEqual(self.aluno.treinador, self.t2)
+
+    def test_troca_nao_altera_a_autoria_da_ficha(self):
+        self.aluno.trocar_treinador(self.t1)
+        ficha = FichaTreino.objects.create(aluno=self.aluno, treinador=self.t1)
+        self.aluno.trocar_treinador(self.t2)
+        ficha.refresh_from_db()
+        self.assertEqual(ficha.treinador, self.t1)  # continua sendo quem criou (D8)
+
+    def test_mesmo_treinador_nao_cria_registro(self):
+        self.aluno.trocar_treinador(self.t1)
+        self.aluno.trocar_treinador(self.t1)
+        self.assertEqual(HistoricoVinculo.objects.filter(aluno=self.aluno).count(), 1)
+
+    def test_remover_treinador_fecha_o_vinculo(self):
+        self.aluno.trocar_treinador(self.t1)
+        self.aluno.trocar_treinador(None)
+        self.aluno.refresh_from_db()
+        self.assertIsNone(self.aluno.treinador)
+        self.assertEqual(self.abertos().count(), 0)
+
+    def test_data_anterior_ao_inicio_do_vinculo_e_recusada(self):
+        self.aluno.trocar_treinador(self.t1, data=self.hoje)
+        with self.assertRaises(ValueError):
+            self.aluno.trocar_treinador(self.t2, data=self.hoje - timedelta(days=1))
+        self.assertEqual(self.abertos().get().treinador, self.t1)  # nada mudou
+
+    def test_aluno_com_treinador_sem_historico_passa_a_ter_vinculo(self):
+        # Situação herdada: treinador definido direto, sem registro no histórico.
+        Aluno.objects.filter(pk=self.aluno.pk).update(treinador=self.t1)
+        self.aluno.refresh_from_db()
+        self.aluno.trocar_treinador(self.t1)
+        self.assertEqual(self.abertos().get().treinador, self.t1)
+
+    def test_banco_impede_dois_vinculos_abertos(self):
+        HistoricoVinculo.objects.create(aluno=self.aluno, treinador=self.t1, data_inicio=self.hoje)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            HistoricoVinculo.objects.create(aluno=self.aluno, treinador=self.t2, data_inicio=self.hoje)
+
+    def test_varios_vinculos_encerrados_sao_permitidos(self):
+        for treinador in (self.t1, self.t2):
+            HistoricoVinculo.objects.create(
+                aluno=self.aluno, treinador=treinador,
+                data_inicio=self.hoje - timedelta(days=10), data_fim=self.hoje - timedelta(days=5))
+        HistoricoVinculo.objects.create(aluno=self.aluno, treinador=self.t1, data_inicio=self.hoje)
+        self.assertEqual(HistoricoVinculo.objects.filter(aluno=self.aluno).count(), 3)
+
+
+class AlunoAdminTests(TestCase):
+    """O painel admin grava o histórico de vínculo sempre que o treinador muda."""
+
+    def setUp(self):
+        admin = Usuario.objects.create_superuser(email='root@teste.com', password=SENHA)
+        self.client.force_login(admin)
+        self.t1 = criar_treinador('t1@teste.com', '000001-G/PI')
+        self.t2 = criar_treinador('t2@teste.com', '000002-G/PI')
+
+    def dados(self, aluno_ou_usuario, treinador, cpf, telefone=''):
+        usuario = getattr(aluno_ou_usuario, 'usuario', aluno_ou_usuario)
+        return {
+            'usuario': usuario.pk,
+            'treinador': treinador.pk,
+            'cpf': cpf,
+            'data_nascimento': '2000-01-01',
+            'telefone': telefone,
+            'consentimento_lgpd': 'on',
+        }
+
+    def test_cadastro_pelo_admin_registra_o_primeiro_vinculo(self):
+        usuario = Usuario.objects.create_user(
+            email='novo@teste.com', password=SENHA, perfil=Usuario.Perfil.ALUNO)
+        resposta = self.client.post(
+            reverse('admin:accounts_aluno_add'), self.dados(usuario, self.t1, '222.222.222-22'))
+        self.assertEqual(resposta.status_code, 302)  # salvou e redirecionou
+        aluno = Aluno.objects.get(usuario=usuario)
+        self.assertEqual(aluno.vinculos.get(data_fim__isnull=True).treinador, self.t1)
+
+    def test_troca_de_treinador_pelo_admin_gera_historico(self):
+        aluno = criar_aluno()
+        aluno.trocar_treinador(self.t1)
+        resposta = self.client.post(
+            reverse('admin:accounts_aluno_change', args=[aluno.pk]),
+            self.dados(aluno, self.t2, aluno.cpf))
+        self.assertEqual(resposta.status_code, 302)
+        aluno.refresh_from_db()
+        self.assertEqual(aluno.treinador, self.t2)
+        self.assertEqual(aluno.vinculos.count(), 2)
+        self.assertEqual(aluno.vinculos.get(data_fim__isnull=True).treinador, self.t2)
+
+    def test_editar_outro_campo_nao_mexe_no_historico(self):
+        aluno = criar_aluno()
+        aluno.trocar_treinador(self.t1)
+        resposta = self.client.post(
+            reverse('admin:accounts_aluno_change', args=[aluno.pk]),
+            self.dados(aluno, self.t1, aluno.cpf, telefone='86 99999-0000'))
+        self.assertEqual(resposta.status_code, 302)
+        aluno.refresh_from_db()
+        self.assertEqual(aluno.telefone, '86 99999-0000')
+        self.assertEqual(aluno.vinculos.count(), 1)
+
+    def test_historico_de_vinculo_e_somente_consulta(self):
+        self.assertEqual(self.client.get(reverse('admin:accounts_historicovinculo_add')).status_code, 403)
+        self.assertEqual(self.client.get(reverse('admin:accounts_historicovinculo_changelist')).status_code, 200)

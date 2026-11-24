@@ -107,6 +107,14 @@ class FichaTreino(models.Model):
     def __str__(self):
         return f'Ficha de {self.aluno} ({self.get_situacao_display()})'
 
+    def dias_para_vencer(self):
+        """Dias até a validade (negativo se já passou). Base dos avisos RF06/RF13."""
+        return (self.data_validade - timezone.localdate()).days
+
+    def esta_vencida(self):
+        """Vencida só depois do dia da validade: no próprio dia ainda vale."""
+        return self.dias_para_vencer() < 0
+
 
 class DiaTreino(models.Model):
     """Um dia da semana dentro de uma ficha (ex.: 'Treino A — Peito')."""

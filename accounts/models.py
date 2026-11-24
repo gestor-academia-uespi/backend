@@ -1,5 +1,6 @@
 from django.contrib.auth.models import AbstractUser, BaseUserManager
-from django.db import models
+from django.db import models, transaction
+from django.utils import timezone
 
 
 class UsuarioManager(BaseUserManager):
@@ -109,6 +110,33 @@ class Aluno(models.Model):
     def __str__(self):
         return self.usuario.get_full_name() or self.usuario.email
 
+    def tem_matricula_vigente(self):
+        """True se o aluno tem matrícula em vigor hoje (RN01). Regra em Matricula.vigentes()."""
+        return self.matriculas.vigentes().exists()
+
+    def trocar_treinador(self, novo_treinador, data=None):
+        """Define, troca ou remove (None) o treinador do aluno, registrando o histórico (RN03).
+
+        É o ÚNICO caminho previsto para mudar o treinador: fecha o vínculo aberto (data_fim),
+        abre o novo e atualiza Aluno.treinador, tudo na mesma transação. As fichas já criadas
+        não são alteradas: FichaTreino.treinador continua sendo quem a criou.
+        """
+        data = data or timezone.localdate()
+        novo_id = novo_treinador.pk if novo_treinador else None
+        with transaction.atomic():
+            atual = self.vinculos.filter(data_fim__isnull=True).first()
+            if atual is not None:
+                if atual.treinador_id == novo_id:
+                    return  # já é o treinador atual: nada a registrar
+                if data < atual.data_inicio:
+                    raise ValueError('A data da troca não pode ser anterior ao início do vínculo atual.')
+                atual.data_fim = data
+                atual.save(update_fields=['data_fim'])
+            if novo_treinador is not None:
+                HistoricoVinculo.objects.create(aluno=self, treinador=novo_treinador, data_inicio=data)
+            self.treinador = novo_treinador
+            self.save(update_fields=['treinador'])
+
 
 class HistoricoVinculo(models.Model):
     """Registro das trocas de treinador de um aluno (RN03). data_fim nulo = vínculo atual."""
@@ -130,6 +158,14 @@ class HistoricoVinculo(models.Model):
         verbose_name = 'histórico de vínculo'
         verbose_name_plural = 'históricos de vínculo'
         ordering = ['-data_inicio']
+        constraints = [
+            # Um aluno só pode ter um vínculo aberto (data_fim vazio) por vez (RN03).
+            models.UniqueConstraint(
+                fields=['aluno'],
+                condition=models.Q(data_fim__isnull=True),
+                name='um_vinculo_aberto_por_aluno',
+            ),
+        ]
 
     def __str__(self):
         return f'{self.aluno} → {self.treinador} (desde {self.data_inicio})'

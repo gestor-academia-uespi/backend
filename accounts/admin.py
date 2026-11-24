@@ -36,8 +36,32 @@ class AlunoAdmin(admin.ModelAdmin):
     list_filter = ['treinador', 'consentimento_lgpd']
     search_fields = ['usuario__email', 'cpf']
 
+    def save_model(self, request, obj, form, change):
+        """Toda mudança de treinador feita aqui passa por Aluno.trocar_treinador(), para que
+        o histórico (RN03) seja sempre gravado."""
+        if change and 'treinador' in form.changed_data:
+            novo_treinador = obj.treinador
+            obj.treinador_id = form.initial.get('treinador')  # volta ao treinador anterior
+            super().save_model(request, obj, form, change)    # salva os demais campos
+            obj.trocar_treinador(novo_treinador)              # troca e registra o histórico
+        else:
+            super().save_model(request, obj, form, change)
+            if not change and obj.treinador_id:
+                obj.trocar_treinador(obj.treinador)           # primeiro vínculo do aluno
+
 
 @admin.register(HistoricoVinculo)
 class HistoricoVinculoAdmin(admin.ModelAdmin):
+    """Somente consulta: o histórico é um registro e só é gravado por Aluno.trocar_treinador()."""
+
     list_display = ['aluno', 'treinador', 'data_inicio', 'data_fim']
     list_filter = ['treinador']
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

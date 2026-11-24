@@ -37,8 +37,12 @@ class Frequencia(models.Model):
         ]
 
     def save(self, *args, **kwargs):
-        # Mantém 'data' sincronizada com o dia de 'data_hora'.
-        self.data = self.data_hora.date()
+        # Mantém 'data' sincronizada com o dia de 'data_hora', no fuso LOCAL: 02:30 UTC do dia 24
+        # ainda é 23:30 do dia 23 em São Paulo. Sem a conversão, a presença cairia no dia errado.
+        momento = self.data_hora
+        if timezone.is_aware(momento):
+            momento = timezone.localtime(momento)
+        self.data = momento.date()
         super().save(*args, **kwargs)
 
     def __str__(self):
