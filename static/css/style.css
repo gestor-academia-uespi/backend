@@ -1,0 +1,91 @@
+/* ==========================================================================
+   Gestão de Academia: estilos globais
+   Ideia visual: ferro escuro (halteres, piso emborrachado) com fita laranja
+   de sinalização como único destaque. Mobile-first (RNF01).
+   ========================================================================== */
+
+:root {
+  --giz: #f5f7f9;        /* fundo das páginas */
+  --ferro: #1b2733;      /* texto e cabeçalho */
+  --aco: #55656f;        /* texto secundário */
+  --linha: #d9e0e6;      /* bordas discretas */
+  --fita: #ff6a13;       /* destaque (laranja de sinalização) */
+  --fita-clara: #ff8a45; /* destaque em hover */
+  --link: #1f5f8b;
+  --fonte: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--giz);
+  color: var(--ferro);
+  font: 1rem/1.6 var(--fonte);
+}
+
+a { color: var(--link); }
+:focus-visible { outline: 3px solid var(--fita); outline-offset: 2px; }
+
+/* ---- Estrutura ---- */
+.container { width: 100%; max-width: 68rem; margin-inline: auto; padding-inline: 1rem; }
+.conteudo { flex: 1; padding-block: 2rem; }
+
+/* ---- Cabeçalho ---- */
+.topo { background: var(--ferro); color: #fff; border-bottom: 4px solid var(--fita); }
+.topo-conteudo {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 0.5rem 1.5rem; padding-block: 0.5rem;
+}
+.marca { color: #fff; font-weight: 800; font-size: 1.125rem; letter-spacing: -0.01em; text-decoration: none; }
+.menu { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; }
+.menu a {
+  display: inline-flex; align-items: center; min-height: 2.75rem; /* alvo de toque confortável */
+  padding-inline: 0.5rem; color: #fff; text-decoration: none; border-radius: 0.25rem;
+}
+.menu a:hover { background: rgba(255, 255, 255, 0.12); }
+.usuario { color: #c3ced8; font-size: 0.9rem; }
+
+/* ---- Rodapé ---- */
+.rodape { border-top: 1px solid var(--linha); color: var(--aco); font-size: 0.875rem; padding-block: 1rem; }
+
+/* ---- Títulos ---- */
+h1, h2 { line-height: 1.15; letter-spacing: -0.02em; }
+h1 { font-size: clamp(1.75rem, 5vw, 2.5rem); font-weight: 800; margin: 0 0 1rem; }
+h2 { font-size: 1.25rem; font-weight: 700; margin: 0 0 0.5rem; }
+
+/* ---- Botão ---- */
+.botao {
+  display: inline-block; padding: 0.65rem 1.1rem; border: 0; border-radius: 0.375rem;
+  background: var(--fita); color: var(--ferro); font: inherit; font-weight: 700;
+  text-decoration: none; cursor: pointer;
+}
+.botao:hover { background: var(--fita-clara); }
+
+/* ---- Mensagens do sistema ---- */
+.mensagens { list-style: none; margin: 0 0 1.5rem; padding: 0; }
+.mensagem { margin-bottom: 0.5rem; padding: 0.75rem 1rem; background: #fff; border-left: 4px solid var(--aco); }
+.mensagem.success { border-color: #1f8a4c; }
+.mensagem.error   { border-color: #c0392b; }
+.mensagem.warning { border-color: #d9a000; }
+.mensagem.info    { border-color: var(--link); }
+
+/* ---- Página inicial ---- */
+.abertura { padding-block: 1rem 2.5rem; }
+.abertura h1 { max-width: 22ch; }
+.abertura p { max-width: 60ch; font-size: 1.125rem; color: var(--aco); }
+
+.perfis { display: grid; gap: 1.5rem; }
+.perfis > div { border-top: 3px solid var(--fita); padding-top: 0.75rem; }
+.perfis p { margin: 0; color: var(--aco); }
+
+/* ---- Páginas de erro (403 e 404) ---- */
+.erro { max-width: 38rem; padding-block: 1rem; }
+
+/* ---- Telas maiores ---- */
+@media (min-width: 48rem) {
+  .perfis { grid-template-columns: repeat(3, 1fr); }
+}

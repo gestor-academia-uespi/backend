@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Acesso negado{% endblock %}
+
+{% block conteudo %}
+  <section class="erro">
+    <h1>Você não tem acesso a esta página</h1>
+    <p>O seu perfil não permite abrir esta área. Volte para a página inicial e use o menu do seu perfil.</p>
+    <a class="botao" href="{% url 'accounts:home' %}">Ir para a página inicial</a>
+  </section>
+{% endblock %}

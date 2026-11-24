@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Página não encontrada{% endblock %}
+
+{% block conteudo %}
+  <section class="erro">
+    <h1>Página não encontrada</h1>
+    <p>O endereço não existe ou o registro não está disponível para a sua conta.</p>
+    <a class="botao" href="{% url 'accounts:home' %}">Ir para a página inicial</a>
+  </section>
+{% endblock %}

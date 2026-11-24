@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Início{% endblock %}
+
+{% block conteudo %}
+  <section class="abertura">
+    <h1>O treino de cada aluno, organizado por dia da semana.</h1>
+    <p>
+      Treinadores montam e ajustam as fichas. Alunos consultam o treino do dia
+      direto do celular, na academia.
+    </p>
+  </section>
+
+  <section class="perfis" aria-label="Quem usa o sistema">
+    <div>
+      <h2>Aluno</h2>
+      <p>
+        Vê o treino do dia, com séries, repetições, carga e descanso, e acompanha
+        a validade da ficha e a própria frequência.
+      </p>
+    </div>
+    <div>
+      <h2>Treinador</h2>
+      <p>
+        Monta fichas por dia da semana a partir do catálogo de exercícios,
+        ajusta cargas e registra a presença dos seus alunos.
+      </p>
+    </div>
+    <div>
+      <h2>Administrador</h2>
+      <p>
+        Cadastra alunos, treinadores, planos e matrículas, define o treinador
+        de cada aluno e acompanha os relatórios.
+      </p>
+    </div>
+  </section>
+{% endblock %}

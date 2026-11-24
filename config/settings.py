@@ -63,7 +63,7 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],  # templates globais: base.html, 403.html, 404.html
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -125,6 +125,9 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
+# Pasta de estáticos do projeto (CSS e JS próprios), além dos estáticos de cada app.
+STATICFILES_DIRS = [BASE_DIR / 'static']
+
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
@@ -132,6 +135,10 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Modelo de usuário customizado (login por e-mail + perfil)
 AUTH_USER_MODEL = 'accounts.Usuario'
+
+# Para onde o sistema envia quem tenta acessar uma página privada sem estar logado.
+# A tela de login em si será criada na Fase 1 (RF01).
+LOGIN_URL = '/entrar/'
 
 # Django REST Framework
 REST_FRAMEWORK = {

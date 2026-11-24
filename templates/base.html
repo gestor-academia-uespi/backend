@@ -1,0 +1,35 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  {# viewport: faz o layout se ajustar à tela do celular (RNF01) #}
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Início{% endblock %} | Gestão de Academia</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <header class="topo">
+    <div class="container topo-conteudo">
+      <a class="marca" href="{% url 'accounts:home' %}">Gestão de Academia</a>
+      <nav class="menu" aria-label="Principal">
+        {# Cada perfil preenche este bloco com os seus links nas próximas fases #}
+        {% block menu %}{% endblock %}
+        {% if user.is_authenticated %}
+          <span class="usuario">{{ user.get_full_name|default:user.email }}</span>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container conteudo">
+    {% include '_mensagens.html' %}
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  <footer class="rodape">
+    <div class="container">
+      Sistema de gestão de academia. Projeto da disciplina de Programação Web.
+    </div>
+  </footer>
+</body>
+</html>

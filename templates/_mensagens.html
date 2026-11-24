@@ -1,0 +1,8 @@
+{# Mostra as mensagens criadas com django.contrib.messages (ex.: "Aluno cadastrado."). #}
+{% if messages %}
+  <ul class="mensagens" role="status">
+    {% for message in messages %}
+      <li class="mensagem {{ message.tags }}">{{ message }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}
