@@ -1,6 +1,9 @@
 from datetime import timedelta
+from io import StringIO
 
 from django.conf import settings
+from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.contrib.staticfiles import finders
 from django.db import IntegrityError, transaction
 from django.http import HttpResponse
@@ -8,10 +11,12 @@ from django.test import TestCase, override_settings
 from django.urls import include, path, reverse
 from django.utils import timezone
 
-from treinos.models import FichaTreino
+from frequencia.models import Frequencia
+from planos.models import Matricula, Plano
+from treinos.models import DiaTreino, Exercicio, FichaTreino, GrupoMuscular, ItemTreino
 
 from .fabricas import SENHA, criar_aluno, criar_treinador
-from .models import Aluno, HistoricoVinculo, Usuario
+from .models import Aluno, HistoricoVinculo, Treinador, Usuario
 from .permissions import perfil_required
 
 
@@ -241,3 +246,65 @@ class AlunoAdminTests(TestCase):
     def test_historico_de_vinculo_e_somente_consulta(self):
         self.assertEqual(self.client.get(reverse('admin:accounts_historicovinculo_add')).status_code, 403)
         self.assertEqual(self.client.get(reverse('admin:accounts_historicovinculo_changelist')).status_code, 200)
+
+
+class CriarDadosDemoTests(TestCase):
+    """Comando criar_dados_demo: só em DEBUG, sem duplicar e com os cenários esperados."""
+
+    MODELS = [Usuario, Treinador, Aluno, HistoricoVinculo, GrupoMuscular, Exercicio, Plano,
+              Matricula, FichaTreino, DiaTreino, ItemTreino, Frequencia]
+
+    def executar(self):
+        call_command('criar_dados_demo', stdout=StringIO())
+
+    def contagens(self):
+        return {model.__name__: model.objects.count() for model in self.MODELS}
+
+    def aluno(self, prefixo):
+        return Aluno.objects.get(usuario__email=f'{prefixo}@demo.academia.local')
+
+    def test_recusa_rodar_fora_do_modo_debug(self):
+        # Nos testes o DEBUG é False por padrão.
+        with self.assertRaises(CommandError):
+            self.executar()
+        self.assertEqual(Usuario.objects.count(), 0)
+
+    @override_settings(DEBUG=True)
+    def test_pode_rodar_varias_vezes_sem_duplicar(self):
+        self.executar()
+        antes = self.contagens()
+        self.assertGreater(antes['Aluno'], 0)
+        self.executar()
+        self.executar()
+        self.assertEqual(self.contagens(), antes)
+
+    @override_settings(DEBUG=True)
+    def test_cenarios_de_demonstracao(self):
+        self.executar()
+        # Acesso por matrícula
+        self.assertTrue(self.aluno('ana').tem_matricula_vigente())
+        self.assertTrue(self.aluno('bruno').tem_matricula_vigente())
+        self.assertFalse(self.aluno('carla').tem_matricula_vigente())  # vencida
+        self.assertFalse(self.aluno('elisa').tem_matricula_vigente())  # trancada
+        self.assertFalse(self.aluno('fabio').tem_matricula_vigente())  # sem matrícula
+        # Validade das fichas
+        ficha_bruno = FichaTreino.objects.get(aluno=self.aluno('bruno'), situacao='ATIVA')
+        self.assertEqual(ficha_bruno.dias_para_vencer(), 5)
+        ficha_diego = FichaTreino.objects.get(aluno=self.aluno('diego'), situacao='ATIVA')
+        self.assertTrue(ficha_diego.esta_vencida())
+        # Histórico de vínculo: a Carla passou de um treinador para outro
+        carla = self.aluno('carla')
+        self.assertEqual(carla.vinculos.count(), 2)
+        self.assertEqual(carla.vinculos.get(data_fim__isnull=True).treinador, carla.treinador)
+        self.assertIsNone(self.aluno('fabio').treinador)
+        # Estrutura da ficha da Ana: 3 dias, 3 exercícios por dia, 2 grupos por dia
+        ana = self.aluno('ana')
+        dias = DiaTreino.objects.filter(ficha__aluno=ana)
+        self.assertEqual(dias.count(), 3)
+        self.assertEqual(ItemTreino.objects.filter(dia__in=dias).count(), 9)
+        for dia in dias:
+            self.assertEqual(dia.grupos_musculares.count(), 2)
+        # Um administrador consegue entrar no painel
+        admin = Usuario.objects.get(email='admin@demo.academia.local')
+        self.assertTrue(admin.is_staff and admin.is_superuser)
+        self.assertTrue(admin.check_password('demo12345'))
