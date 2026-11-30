@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     'planos',
     'treinos',
     'frequencia',
+    'dashboard',  # painel do administrador (interface Impulse Fit)
 ]
 
 MIDDLEWARE = [

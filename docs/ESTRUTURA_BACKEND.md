@@ -43,6 +43,7 @@ reaplicar as datas e situações originais, use `python manage.py criar_dados_de
 | `treinos` | `GrupoMuscular`, `Exercicio` (catálogo), `FichaTreino`, `DiaTreino`, `ItemTreino` |
 | `planos` | `Plano`, `Matricula` |
 | `frequencia` | `Frequencia` |
+| `dashboard` | rotas e views do painel do administrador (frontend Impulse Fit); ver `docs/INTEGRACAO_FRONTEND.md` |
 
 ## 3. Models e relacionamentos
 

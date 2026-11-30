@@ -62,6 +62,11 @@ em uso: o sistema é feito com Templates, Views e Forms tradicionais do Django.
   catálogo de exercícios. Usa o painel `/admin/` do Django e, nas fases seguintes, telas
   próprias para o que envolve regra de negócio.
 
+## Painel do administrador
+
+Depois de `migrate` e `criar_dados_demo`, entre em `/admin/` com `admin@demo.academia.local`
+(senha `demo12345`) e abra `/painel/`. A tela de login própria (`/entrar/`) ainda não existe.
+
 ## Estrutura do projeto
 
 ```
@@ -70,8 +75,9 @@ accounts/      Usuario, Treinador, Aluno, HistoricoVinculo; login e permissões
 treinos/       GrupoMuscular, Exercicio (catálogo), FichaTreino, DiaTreino, ItemTreino
 planos/        Plano, Matricula
 frequencia/    Frequencia
-templates/     templates globais (base.html, páginas de erro)
-static/        CSS e JavaScript globais
+dashboard/     painel do administrador (frontend Impulse Fit): rotas e views
+templates/     templates globais (base.html, páginas de erro) e templates/dashboard/
+static/        CSS e JavaScript globais e static/dashboard/
 docs/          documento de requisitos do professor e guia da estrutura do backend
 ```
 
@@ -103,7 +109,10 @@ responsável pela interface e pelas funcionalidades de gestão.
   - Painel administrativo ajustado para preservar a integridade do histórico de vínculos.
   - Comando de dados de demonstração (`criar_dados_demo`).
   - Guia da estrutura do backend para quem for desenvolver as demais funcionalidades.
-  - 40 testes automatizados cobrindo essas regras.
+  - 45 testes automatizados cobrindo essas regras e o painel integrado.
+- [x] **Integração do frontend (painel Impulse Fit):** templates, CSS e JavaScript recebidos do grupo
+      integrados em `/painel/` (somente Administrador), ainda com dados de demonstração. Detalhes e
+      o que falta ligar ao banco em [docs/INTEGRACAO_FRONTEND.md](docs/INTEGRACAO_FRONTEND.md).
 - [ ] **Fase 2 — Fichas de treino (telas e funcionalidades)**
 - [ ] **Fase 3 — Planos e matrículas (telas e funcionalidades)**
 - [ ] **Fase 4 — Frequência**
