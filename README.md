@@ -87,8 +87,10 @@ senha use "Esqueci minha senha": em desenvolvimento o e-mail aparece no terminal
 | Aluno | `/aluno/`, `/aluno/ficha/`, `/aluno/historico/`, `/aluno/dados/` | treino do dia, ficha completa, frequência e fichas anteriores, dados |
 | Aluno | `/aluno/acesso-bloqueado/` | única página liberada sem matrícula vigente (RN01) |
 
-Financeiro e Produtos (menu do administrador) são páginas informativas: não há requisitos nem
-models para eles, e o sistema não mostra números inventados.
+No menu do administrador, **Treinos** (consulta das fichas de todos os alunos), **Financeiro** (valores
+contratados nos planos das matrículas, não são pagamentos recebidos) e **Configurações** (planos, catálogo
+e parâmetros) usam dados que já existem no banco. **Produtos** continua informativo: não há requisitos nem
+model para ele, e o sistema não mostra números inventados.
 
 ## Principais regras de negócio implementadas nas telas
 

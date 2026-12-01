@@ -1,0 +1,53 @@
+{% extends 'dashboard/pagina.html' %}
+{% load painel_tags %}
+
+{% block titulo %}Financeiro{% endblock %}
+{% block topo_titulo %}Financeiro{% endblock %}
+{% block topo_subtitulo %}Valores dos planos contratados{% endblock %}
+
+{% block corpo %}
+<section class="painel" style="margin-top:24px">
+    <h3>Como ler estes valores</h3>
+    <p class="texto-suave" style="margin-top:10px">
+        O sistema não registra pagamentos nem cobranças. Os valores abaixo são calculados a partir do plano de cada matrícula
+        (<strong>valor contratado</strong>) e não representam dinheiro recebido.
+    </p>
+</section>
+
+<section class="cards">
+    <div class="card"><div class="card-topo"><p>Matrículas vigentes</p><span class="icone">▣</span></div><h3>{{ total_vigentes }}</h3><small>Podem usar o sistema hoje</small></div>
+    <div class="card"><div class="card-topo"><p>Valor dos planos vigentes</p><span class="icone">R$</span></div><h3 class="destaque">R$ {{ valor_vigentes|floatformat:"2g" }}</h3><small>Soma dos planos das matrículas vigentes</small></div>
+    <div class="card"><div class="card-topo"><p>Contratado em {{ hoje|date:"F/Y" }}</p><span class="icone">+</span></div><h3 class="destaque">R$ {{ valor_mes|floatformat:"2g" }}</h3><small>{{ total_mes }} matrícula{{ total_mes|pluralize }} iniciada{{ total_mes|pluralize }} no mês</small></div>
+    <div class="card"><div class="card-topo"><p>A renovar</p><span class="icone">!</span></div><h3 class="destaque">R$ {{ valor_a_vencer|floatformat:"2g" }}</h3><small>{{ total_a_vencer }} vence{{ total_a_vencer|pluralize:",m" }} em até {{ dias_aviso }} dias</small></div>
+</section>
+
+<div class="grade-paineis">
+    <section class="painel">
+        <h3>Matrículas vigentes por plano</h3>
+        {% if por_plano %}
+        <div class="tabela-wrap"><table class="tabela" style="min-width:0">
+            <thead><tr><th>Plano</th><th>Valor do plano</th><th>Matrículas</th><th>Subtotal</th></tr></thead>
+            <tbody>
+            {% for linha in por_plano %}
+                <tr>
+                    <td>{{ linha.plano.nome }}<small>{{ linha.plano.duracao_meses }} {% if linha.plano.duracao_meses == 1 %}mês{% else %}meses{% endif %}{% if not linha.plano.ativo %} (plano inativo){% endif %}</small></td>
+                    <td>R$ {{ linha.plano.valor|floatformat:"2g" }}</td>
+                    <td>{{ linha.matriculas }}</td>
+                    <td>R$ {{ linha.valor|floatformat:"2g" }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+        {% else %}{% include 'painel/_vazio.html' with texto='Nenhum plano cadastrado.' %}{% endif %}
+    </section>
+
+    <section class="painel">
+        <h3>Renovações pendentes</h3>
+        <dl class="detalhes" style="margin-bottom:16px">
+            <div><dt>A vencer em até {{ dias_aviso }} dias</dt><dd>{{ total_a_vencer }} (R$ {{ valor_a_vencer|floatformat:"2g" }})</dd></div>
+            <div><dt>Já vencidas, sem renovação</dt><dd>{{ total_vencidas }} (R$ {{ valor_vencidas|floatformat:"2g" }})</dd></div>
+        </dl>
+        <a class="btn btn-secundario btn-pequeno" href="{% url 'dashboard:avisos' %}">Ver os alunos em Avisos</a>
+    </section>
+</div>
+{% endblock %}

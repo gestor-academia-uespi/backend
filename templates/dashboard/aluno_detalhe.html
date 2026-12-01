@@ -35,7 +35,16 @@
         <div><dt>Plano atual</dt><dd>{{ matricula_atual.plano.nome|default:"—" }}</dd></div>
         <div><dt>Situação da matrícula</dt><dd>{% include 'painel/_badge_matricula.html' with situacao=matricula_atual.situacao_efetiva %}</dd></div>
         <div><dt>Vencimento</dt><dd>{{ matricula_atual.data_vencimento|date:"d/m/Y"|default:"—" }}</dd></div>
-        <div><dt>Ficha de treino</dt><dd>{% include 'painel/_badge_ficha.html' with ficha=ficha %}</dd></div>
+        <div><dt>Ficha de treino em uso</dt><dd>
+            {% if ficha %}
+                <strong>Ficha nº {{ ficha.pk }}</strong> {% include 'painel/_badge_ficha.html' with ficha=ficha %}
+                <small class="texto-suave" style="display:block;margin-top:4px">
+                    {{ ficha.data_inicio|date:"d/m/Y" }} a {{ ficha.data_validade|date:"d/m/Y" }} · criada por {{ ficha.treinador }}
+                </small>
+            {% else %}
+                <span class="badge badge-neutro">Nenhuma ficha em uso</span>
+            {% endif %}
+        </dd></div>
         <div><dt>Presenças</dt><dd>{{ total_presencas }}{% if ultima_presenca %} (última em {{ ultima_presenca.data|date:"d/m/Y" }}){% endif %}</dd></div>
     </dl>
 </section>

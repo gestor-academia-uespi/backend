@@ -1,0 +1,86 @@
+{% extends 'dashboard/pagina.html' %}
+{% load painel_tags %}
+
+{% block titulo %}Treinos{% endblock %}
+{% block topo_titulo %}Treinos{% endblock %}
+{% block topo_subtitulo %}Fichas de treino de todos os alunos{% endblock %}
+
+{% block corpo %}
+<nav class="abas" aria-label="Abas de Treinos" style="margin-top:24px">
+    <a href="{% url 'dashboard:treinos' %}?aba=fichas" class="ativo" aria-current="page">Fichas</a>
+</nav>
+
+<section class="cards">
+    <div class="card"><div class="card-topo"><p>Fichas ativas</p><span class="icone">☰</span></div><h3>{{ indicadores.ativas }}</h3><small>Uma por aluno</small></div>
+    <div class="card"><div class="card-topo"><p>A vencer</p><span class="icone">!</span></div><h3>{{ indicadores.a_vencer }}</h3><small>Em até {{ dias_aviso }} dias</small></div>
+    <div class="card"><div class="card-topo"><p>Vencidas</p><span class="icone">×</span></div><h3>{{ indicadores.vencidas }}</h3><small>Precisam de renovação</small></div>
+    <div class="card"><div class="card-topo"><p>Alunos sem ficha</p><span class="icone">♙</span></div><h3>{{ indicadores.sem_ficha }}</h3><small>Alunos ativos sem ficha ativa</small></div>
+</section>
+
+<section class="painel">
+    <form method="get" class="filtros" role="search">
+        <input type="hidden" name="aba" value="fichas">
+        <div class="campo">
+            <label for="q">Pesquisar aluno pelo nome</label>
+            <input type="search" id="q" name="q" value="{{ termo }}" placeholder="Digite o nome do aluno...">
+        </div>
+        <div class="campo pequeno">
+            <label for="situacao">Fichas</label>
+            <select id="situacao" name="situacao">
+                <option value="todas" {% if situacao == 'todas' %}selected{% endif %}>Todas</option>
+                <option value="ativas" {% if situacao == 'ativas' %}selected{% endif %}>Ativas (em uso)</option>
+                <option value="historico" {% if situacao == 'historico' %}selected{% endif %}>Histórico</option>
+            </select>
+        </div>
+        <div class="campo pequeno">
+            <label for="validade">Validade</label>
+            <select id="validade" name="validade">
+                <option value="">Qualquer</option>
+                <option value="a_vencer" {% if validade == 'a_vencer' %}selected{% endif %}>A vencer</option>
+                <option value="vencidas" {% if validade == 'vencidas' %}selected{% endif %}>Vencidas</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-secundario">Filtrar</button>
+        {% if termo or validade or situacao != 'todas' %}<a class="btn btn-secundario" href="{% url 'dashboard:treinos' %}">Limpar</a>{% endif %}
+    </form>
+
+    {% if fichas %}
+    <div class="tabela-wrap">
+        <table class="tabela">
+            <thead>
+                <tr><th>Aluno</th><th>Treinador atual</th><th>Ficha em uso</th><th>Esta ficha</th><th>Criada por</th><th>Dias de treino</th><th>Início</th><th>Validade</th><th>Situação</th></tr>
+            </thead>
+            <tbody>
+            {% for f in fichas %}
+                <tr>
+                    <td><a href="{% url 'dashboard:aluno_detalhe' f.aluno.pk %}">{{ f.aluno.usuario|nome_exibicao }}</a></td>
+                    <td>{% if f.aluno.treinador %}{{ f.aluno.treinador }}{% else %}<span class="badge badge-trancada">Sem treinador</span>{% endif %}</td>
+                    <td>
+                        {% if f.em_uso %}
+                            <strong>Ficha nº {{ f.em_uso.pk }}</strong>
+                            <small>{{ f.em_uso.data_inicio|date:"d/m/Y" }} a {{ f.em_uso.data_validade|date:"d/m/Y" }}</small>
+                        {% else %}
+                            <span class="badge badge-neutro">Nenhuma em uso</span>
+                        {% endif %}
+                    </td>
+                    <td>nº {{ f.pk }}{% if f.em_uso and f.em_uso.pk == f.pk %} <span class="badge badge-ativa">Em uso</span>{% endif %}</td>
+                    <td>{{ f.treinador }}</td>
+                    <td>{{ f.total_dias }}</td>
+                    <td>{{ f.data_inicio|date:"d/m/Y" }}</td>
+                    <td>{{ f.data_validade|date:"d/m/Y" }}{% if f.situacao == 'ATIVA' %}<small>{{ f.dias_para_vencer|dias_texto }}</small>{% endif %}</td>
+                    <td>{% include 'painel/_badge_ficha.html' with ficha=f %}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        {% include 'painel/_vazio.html' with texto='Nenhuma ficha encontrada.' %}
+    {% endif %}
+</section>
+
+<p class="texto-suave">
+    Esta tela é só de consulta: as fichas são montadas e editadas pelo treinador responsável, na área do treinador.
+    O catálogo de exercícios é mantido em Configurações.
+</p>
+{% endblock %}

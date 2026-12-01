@@ -1,0 +1,68 @@
+{% extends 'dashboard/pagina.html' %}
+{% load painel_tags %}
+
+{% block titulo %}Configurações{% endblock %}
+{% block topo_titulo %}Configurações{% endblock %}
+{% block topo_subtitulo %}Planos, catálogo de exercícios e parâmetros do sistema{% endblock %}
+
+{% block corpo %}
+<div class="grade-paineis" style="margin-top:24px">
+    <section class="painel">
+        <div class="painel-cabecalho">
+            <h3>Planos</h3>
+            {% if user.is_staff %}<a class="btn btn-secundario btn-pequeno" href="{% url 'admin:planos_plano_changelist' %}">Gerenciar planos</a>{% endif %}
+        </div>
+        {% if planos %}
+        <div class="tabela-wrap"><table class="tabela" style="min-width:0">
+            <thead><tr><th>Plano</th><th>Duração</th><th>Valor</th><th>Matrículas</th><th>Situação</th></tr></thead>
+            <tbody>
+            {% for plano in planos %}
+                <tr>
+                    <td>{{ plano.nome }}</td>
+                    <td>{{ plano.duracao_meses }} {% if plano.duracao_meses == 1 %}mês{% else %}meses{% endif %}</td>
+                    <td>R$ {{ plano.valor|floatformat:"2g" }}</td>
+                    <td>{{ plano.total_matriculas }}</td>
+                    <td>{% if plano.ativo %}<span class="badge badge-ativa">Ativo</span>{% else %}<span class="badge badge-inativo">Inativo</span>{% endif %}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+        {% else %}{% include 'painel/_vazio.html' with texto='Nenhum plano cadastrado.' %}{% endif %}
+    </section>
+
+    <section class="painel">
+        <div class="painel-cabecalho">
+            <h3>Catálogo de exercícios</h3>
+            {% if user.is_staff %}<a class="btn btn-secundario btn-pequeno" href="{% url 'admin:treinos_exercicio_changelist' %}">Gerenciar exercícios</a>{% endif %}
+        </div>
+        <dl class="detalhes" style="margin-bottom:16px">
+            <div><dt>Exercícios ativos</dt><dd>{{ exercicios_ativos }}</dd></div>
+            <div><dt>Exercícios inativos</dt><dd>{{ exercicios_inativos }}</dd></div>
+        </dl>
+        {% if grupos %}
+        <div class="tabela-wrap"><table class="tabela" style="min-width:0">
+            <thead><tr><th>Grupo muscular</th><th>Exercícios</th></tr></thead>
+            <tbody>{% for grupo in grupos %}<tr><td>{{ grupo.nome }}</td><td>{{ grupo.total_exercicios }}</td></tr>{% endfor %}</tbody>
+        </table></div>
+        {% if user.is_staff %}<p style="margin-top:12px"><a class="btn btn-secundario btn-pequeno" href="{% url 'admin:treinos_grupomuscular_changelist' %}">Gerenciar grupos musculares</a></p>{% endif %}
+        {% else %}{% include 'painel/_vazio.html' with texto='Nenhum grupo muscular cadastrado.' %}{% endif %}
+    </section>
+
+    <section class="painel">
+        <h3>Parâmetros do sistema</h3>
+        <dl class="detalhes" style="margin-bottom:12px">
+            <div><dt>Validade padrão da ficha</dt><dd>{{ validade_padrao_ficha }} dias (o treinador pode alterar)</dd></div>
+            <div><dt>Aviso de ficha a vencer</dt><dd>{{ dias_aviso_ficha }} dias antes</dd></div>
+            <div><dt>Aviso de matrícula a vencer</dt><dd>{{ dias_aviso_matricula }} dias antes</dd></div>
+        </dl>
+        <p class="texto-suave">Estes valores são fixos do sistema; para mudá-los, é preciso alterar o código.</p>
+    </section>
+
+    <section class="painel">
+        <h3>Sua conta</h3>
+        <p class="texto-suave" style="margin-bottom:12px">{{ user|nome_exibicao }} ({{ user.email }})</p>
+        <a class="btn btn-secundario btn-pequeno" href="{% url 'accounts:senha_alterar' %}">Alterar minha senha</a>
+        {% if not user.is_staff %}<p class="texto-suave" style="margin-top:12px">Seu usuário não tem acesso ao Django Admin, por isso os atalhos de gerenciamento não aparecem.</p>{% endif %}
+    </section>
+</div>
+{% endblock %}

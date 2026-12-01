@@ -25,6 +25,7 @@ from treinos import avisos as avisos_ficha
 from treinos.models import FichaTreino
 
 from . import relatorios as consultas_relatorio
+from . import resumos
 from .atividades import atividades_recentes
 from .forms import (
     AlunoForm, FiltroRelatorioForm, MatriculaForm, RenovacaoForm, TreinadorForm, VinculoForm,
@@ -471,16 +472,18 @@ def _pagina_em_preparo(request, titulo, descricao):
 
 @somente_administrador
 def financeiro(request):
-    return _pagina_em_preparo(request, 'Financeiro', (
-        'O controle financeiro (pagamentos e cobranças) não faz parte dos requisitos desta versão '
-        'e não possui dados no sistema. O valor de cada plano aparece em Matrículas.'))
+    """Valores contratados nos planos das matrículas (o sistema não registra pagamentos)."""
+    return render(request, 'dashboard/financeiro.html', resumos.resumo_financeiro())
 
 
 @somente_administrador
 def treinos(request):
-    return _pagina_em_preparo(request, 'Treinos', (
-        'As fichas de treino são montadas pelo treinador responsável, na área do treinador. '
-        'O catálogo de exercícios é mantido pelo administrador no Django Admin (/admin/).'))
+    """Consulta das fichas de todos os alunos. Quem monta e edita as fichas é o treinador."""
+    dados = resumos.resumo_treinos(
+        termo=request.GET.get('q', '').strip(),
+        situacao=request.GET.get('situacao', 'todas'),
+        validade=request.GET.get('validade', ''))
+    return render(request, 'dashboard/treinos.html', dados)
 
 
 @somente_administrador
@@ -491,5 +494,5 @@ def produtos(request):
 
 @somente_administrador
 def configuracoes(request):
-    return _pagina_em_preparo(request, 'Configurações', (
-        'Planos, catálogo de exercícios e grupos musculares são gerenciados no Django Admin (/admin/).'))
+    """Resumo do que o administrador mantém (planos e catálogo), com atalhos para o Django Admin."""
+    return render(request, 'dashboard/configuracoes.html', resumos.resumo_configuracoes())
