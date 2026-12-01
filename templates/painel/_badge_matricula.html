@@ -1,0 +1,6 @@
+{# Selo da situação de uma matrícula (use o valor de situacao_efetiva). Uso: {% include 'painel/_badge_matricula.html' with situacao=m.situacao_efetiva %} #}
+{% if situacao == 'ATIVA' %}<span class="badge badge-ativa">Ativa</span>
+{% elif situacao == 'VENCIDA' %}<span class="badge badge-vencida">Vencida</span>
+{% elif situacao == 'TRANCADA' %}<span class="badge badge-trancada">Trancada</span>
+{% elif situacao == 'CANCELADA' %}<span class="badge badge-cancelada">Cancelada</span>
+{% else %}<span class="badge badge-neutro">Sem matrícula</span>{% endif %}

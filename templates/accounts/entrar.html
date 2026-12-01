@@ -1,0 +1,17 @@
+{% extends 'painel/base_auth.html' %}
+
+{% block titulo %}Entrar{% endblock %}
+{% block auth_titulo %}Entrar no sistema{% endblock %}
+{% block auth_sub %}Use o e-mail e a senha do seu cadastro.{% endblock %}
+
+{% block auth_corpo %}
+<form method="post" novalidate class="formulario">
+    {% csrf_token %}
+    {% if proximo %}<input type="hidden" name="next" value="{{ proximo }}">{% endif %}
+    {% include 'painel/_erros_form.html' %}
+    {% include 'painel/_campo.html' with campo=form.email %}
+    {% include 'painel/_campo.html' with campo=form.senha %}
+    <button type="submit" class="btn btn-primario btn-largo">Entrar</button>
+</form>
+<p class="auth-links"><a href="{% url 'accounts:senha_recuperar' %}">Esqueci minha senha</a></p>
+{% endblock %}

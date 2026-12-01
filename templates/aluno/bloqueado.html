@@ -1,0 +1,7 @@
+{% extends 'painel/base_auth.html' %}
+{% block titulo %}Acesso bloqueado{% endblock %}
+{% block auth_titulo %}Acesso indisponível{% endblock %}
+{% block auth_sub %}{{ mensagem }} Procure a recepção da academia para regularizar a sua matrícula e liberar o acesso.{% endblock %}
+{% block auth_corpo %}
+<form method="post" action="{% url 'accounts:sair' %}">{% csrf_token %}<button type="submit" class="btn btn-secundario btn-largo">Sair</button></form>
+{% endblock %}

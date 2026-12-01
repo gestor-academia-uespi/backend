@@ -1,0 +1,7 @@
+{% load painel_tags %}
+{# Selo da validade de uma ficha ATIVA. Uso: {% include 'painel/_badge_ficha.html' with ficha=f %} #}
+{% if not ficha %}<span class="badge badge-neutro">Sem ficha</span>
+{% elif ficha.situacao == 'HISTORICO' %}<span class="badge badge-neutro">Histórico</span>
+{% elif ficha.esta_vencida %}<span class="badge badge-vencida">Ficha vencida</span>
+{% elif ficha.dias_para_vencer <= 7 %}<span class="badge badge-trancada">Vence {{ ficha.dias_para_vencer|dias_texto }}</span>
+{% else %}<span class="badge badge-ativa">Em dia</span>{% endif %}

@@ -1,0 +1,17 @@
+{% extends 'painel/base_auth.html' %}
+{% block titulo %}Nova senha{% endblock %}
+{% block auth_titulo %}Criar nova senha{% endblock %}
+{% block auth_sub %}{% if validlink %}Escolha uma senha nova para a sua conta.{% else %}Este link é inválido ou já foi usado.{% endif %}{% endblock %}
+{% block auth_corpo %}
+{% if validlink %}
+<form method="post" novalidate class="formulario">
+    {% csrf_token %}
+    {% include 'painel/_erros_form.html' %}
+    {% include 'painel/_campo.html' with campo=form.new_password1 %}
+    {% include 'painel/_campo.html' with campo=form.new_password2 %}
+    <button type="submit" class="btn btn-primario btn-largo">Salvar nova senha</button>
+</form>
+{% else %}
+<p class="auth-links"><a class="btn btn-primario btn-largo" href="{% url 'accounts:senha_recuperar' %}">Pedir um novo link</a></p>
+{% endif %}
+{% endblock %}

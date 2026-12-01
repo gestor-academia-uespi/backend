@@ -1,5 +1,8 @@
 # Integração do frontend (painel "Impulse Fit")
 
+> **Atualização:** as telas deste documento já estão ligadas ao banco e `/entrar/` existe. O que vale hoje está
+> no README (seção "Funcionalidades e rotas"). O texto abaixo registra a integração inicial.
+
 O frontend recebido em `frontend.rar` (templates, CSS e JavaScript do painel do administrador) foi
 integrado a este projeto. O arquivo original trazia só a parte visual: os templates chamam rotas
 (`inicio`, `alunos`, `matriculas`...) que não existiam no projeto. Esta integração criou essas rotas

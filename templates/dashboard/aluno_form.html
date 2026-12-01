@@ -1,0 +1,35 @@
+{% extends 'painel/base_painel.html' %}
+
+{% block titulo %}{% if aluno %}Editar aluno{% else %}Novo aluno{% endif %}{% endblock %}
+{% block topo_titulo %}{% if aluno %}Editar aluno{% else %}Novo aluno{% endif %}{% endblock %}
+{% block topo_subtitulo %}{% if aluno %}{{ aluno }}{% else %}Preencha os dados para cadastrar{% endif %}{% endblock %}
+
+{% block corpo %}
+<section class="painel painel-form" style="margin-top:24px">
+    <form method="post" novalidate class="formulario">
+        {% csrf_token %}
+        {% include 'painel/_erros_form.html' %}
+        <div class="grade-form">
+            <div class="largo">{% include 'painel/_campo.html' with campo=form.nome %}</div>
+            {% include 'painel/_campo.html' with campo=form.email %}
+            {% include 'painel/_campo.html' with campo=form.telefone %}
+            {% include 'painel/_campo.html' with campo=form.cpf %}
+            {% include 'painel/_campo.html' with campo=form.data_nascimento %}
+            {% include 'painel/_campo.html' with campo=form.senha %}
+            {% include 'painel/_campo.html' with campo=form.senha_confirmacao %}
+            {% if not aluno %}
+            <div class="largo"><h3 class="secao">Treinador e matrícula (opcionais)</h3></div>
+            {% include 'painel/_campo.html' with campo=form.treinador %}
+            <div></div>
+            {% include 'painel/_campo.html' with campo=form.plano %}
+            {% include 'painel/_campo.html' with campo=form.data_inicio %}
+            {% endif %}
+            <div class="largo">{% include 'painel/_campo.html' with campo=form.consentimento_lgpd %}</div>
+        </div>
+        <div class="acoes-form">
+            <button type="submit" class="btn btn-primario">{% if aluno %}Salvar alterações{% else %}Cadastrar aluno{% endif %}</button>
+            <a class="btn btn-secundario" href="{% if aluno %}{% url 'dashboard:aluno_detalhe' aluno.pk %}{% else %}{% url 'dashboard:alunos' %}{% endif %}">Cancelar</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

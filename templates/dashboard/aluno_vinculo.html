@@ -1,0 +1,43 @@
+{% extends 'painel/base_painel.html' %}
+{% load painel_tags %}
+
+{% block titulo %}Treinador de {{ aluno }}{% endblock %}
+{% block topo_titulo %}Vínculo com treinador{% endblock %}
+{% block topo_subtitulo %}{{ aluno }}{% endblock %}
+
+{% block corpo %}
+<div class="grade-paineis">
+    <section class="painel">
+        <h3>Treinador responsável</h3>
+        <p class="texto-suave" style="margin-bottom:16px">
+            Atual: <strong>{% if aluno.treinador %}{{ aluno.treinador }}{% else %}nenhum{% endif %}</strong>.
+            Cada troca fica registrada no histórico. As fichas já criadas continuam com quem as criou.
+        </p>
+        <form method="post" novalidate class="formulario">
+            {% csrf_token %}
+            {% include 'painel/_erros_form.html' %}
+            {% include 'painel/_campo.html' with campo=form.treinador %}
+            <div class="acoes-form" style="margin-top:0">
+                <button type="submit" class="btn btn-primario">Salvar vínculo</button>
+                <a class="btn btn-secundario" href="{% url 'dashboard:aluno_detalhe' aluno.pk %}">Voltar</a>
+            </div>
+        </form>
+    </section>
+
+    <section class="painel">
+        <h3>Histórico de vínculos</h3>
+        {% if vinculos %}
+        <ul class="lista-itens">
+            {% for v in vinculos %}
+            <li>
+                <span>{{ v.treinador }}</span>
+                <span class="detalhe">{{ v.data_inicio|date:"d/m/Y" }} → {% if v.data_fim %}{{ v.data_fim|date:"d/m/Y" }}{% else %}atual{% endif %}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+            {% include 'painel/_vazio.html' with texto='Nenhum vínculo registrado.' %}
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

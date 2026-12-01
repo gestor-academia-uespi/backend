@@ -1,0 +1,12 @@
+{% autoescape off %}Olá, {{ user.get_full_name|default:user.email }}.
+
+Recebemos um pedido para criar uma nova senha para a sua conta no Impulse Fit.
+Para continuar, abra o link abaixo:
+
+{{ protocol }}://{{ domain }}{% url 'accounts:senha_redefinir' uidb64=uid token=token %}
+
+O link vale por poucas horas e só pode ser usado uma vez.
+Se você não fez esse pedido, ignore esta mensagem: sua senha continua a mesma.
+
+Impulse Fit - Gestão de academia
+{% endautoescape %}

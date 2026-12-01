@@ -1,0 +1,9 @@
+{% extends 'painel/base_painel.html' %}
+{% load painel_tags %}
+{% block titulo %}Ficha anterior{% endblock %}
+{% block topo_titulo %}Ficha anterior{% endblock %}
+{% block topo_subtitulo %}{{ ficha.data_inicio|date:"d/m/Y" }} a {{ ficha.data_validade|date:"d/m/Y" }}{% endblock %}
+{% block corpo %}
+<div class="pagina-titulo"><div><h2>Treinador: {{ ficha.treinador }}</h2></div><a class="btn btn-secundario" href="{% url 'area_aluno:historico' %}">Voltar</a></div>
+{% for dia in dias %}{% include 'treinos/_dia_treino.html' %}{% empty %}{% include 'painel/_vazio.html' with texto='Esta ficha não tem dias de treino.' %}{% endfor %}
+{% endblock %}

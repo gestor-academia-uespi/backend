@@ -1,0 +1,69 @@
+{% extends 'painel/base_painel.html' %}
+{% load painel_tags %}
+
+{% block titulo %}{{ treinador }}{% endblock %}
+{% block topo_titulo %}{{ treinador }}{% endblock %}
+{% block topo_subtitulo %}Dados do treinador{% endblock %}
+
+{% block corpo %}
+<div class="pagina-titulo">
+    <div>
+        <h2>{{ treinador.usuario|nome_exibicao }}
+            {% if not treinador.usuario.is_active %}<span class="badge badge-inativo">Inativo</span>{% endif %}</h2>
+        <p>{{ treinador.usuario.email }}</p>
+    </div>
+    <div class="acoes">
+        <a class="btn btn-secundario" href="{% url 'dashboard:treinador_editar' treinador.pk %}">Editar</a>
+        {% if treinador.usuario.is_active %}
+        <a class="btn btn-perigo" href="{% url 'dashboard:treinador_inativar' treinador.pk %}">Inativar</a>
+        {% else %}
+        <a class="btn btn-primario" href="{% url 'dashboard:treinador_reativar' treinador.pk %}">Reativar</a>
+        {% endif %}
+    </div>
+</div>
+
+<section class="painel">
+    <dl class="detalhes">
+        <div><dt>CREF</dt><dd>{{ treinador.cref }}</dd></div>
+        <div><dt>Telefone</dt><dd>{{ treinador.telefone|default:"—" }}</dd></div>
+        <div><dt>Especialidade</dt><dd>{{ treinador.especialidade|default:"—" }}</dd></div>
+        <div><dt>Alunos ativos</dt><dd>{{ treinador.total_alunos }}</dd></div>
+    </dl>
+</section>
+
+<section class="painel">
+    <h3>Alunos vinculados</h3>
+    {% if alunos %}
+    <div class="tabela-wrap">
+        <table class="tabela">
+            <thead><tr><th>Aluno</th><th>Plano</th><th>Vencimento</th><th>Matrícula</th></tr></thead>
+            <tbody>
+            {% for aluno in alunos %}
+                <tr class="{% if not aluno.usuario.is_active %}inativo{% endif %}">
+                    <td><a href="{% url 'dashboard:aluno_detalhe' aluno.pk %}">{{ aluno.usuario|nome_exibicao }}</a>{% if not aluno.usuario.is_active %} <span class="badge badge-inativo">Inativo</span>{% endif %}</td>
+                    <td>{{ aluno.matricula_atual.plano.nome|default:"—" }}</td>
+                    <td>{{ aluno.matricula_atual.data_vencimento|date:"d/m/Y"|default:"—" }}</td>
+                    <td>{% include 'painel/_badge_matricula.html' with situacao=aluno.matricula_atual.situacao_efetiva %}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        {% include 'painel/_vazio.html' with texto='Nenhum aluno vinculado a este treinador.' %}
+    {% endif %}
+</section>
+
+<section class="painel">
+    <h3>Vínculos recentes</h3>
+    {% if historico %}
+    <ul class="lista-itens">
+        {% for v in historico %}
+        <li><span>{{ v.aluno }}</span><span class="detalhe">{{ v.data_inicio|date:"d/m/Y" }} → {% if v.data_fim %}{{ v.data_fim|date:"d/m/Y" }}{% else %}atual{% endif %}</span></li>
+        {% endfor %}
+    </ul>
+    {% else %}
+        {% include 'painel/_vazio.html' with texto='Nenhum vínculo registrado.' %}
+    {% endif %}
+</section>
+{% endblock %}

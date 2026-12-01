@@ -1,0 +1,37 @@
+{% extends 'painel/base_painel.html' %}
+{% load painel_tags %}
+{% block titulo %}{{ aluno }}{% endblock %}
+{% block topo_titulo %}{{ aluno }}{% endblock %}
+{% block topo_subtitulo %}Dados do aluno{% endblock %}
+{% block corpo %}
+<div class="pagina-titulo"><div><h2>{{ aluno.usuario|nome_exibicao }}</h2><p>{{ aluno.usuario.email }}</p></div>
+    <div class="acoes">
+        {% if ficha_ativa %}<a class="btn btn-secundario" href="{% url 'treinos:detalhe' ficha_ativa.pk %}">Ver ficha</a>
+        <a class="btn btn-secundario" href="{% url 'treinos:editar' ficha_ativa.pk %}">Editar ficha</a>
+        <a class="btn btn-primario" href="{% url 'treinos:renovar' ficha_ativa.pk %}">Renovar ficha</a>
+        {% else %}<a class="btn btn-primario" href="{% url 'treinos:nova' aluno.pk %}">Criar ficha</a>{% endif %}
+        <a class="btn btn-secundario" href="{% url 'frequencia:historico' %}?aluno={{ aluno.pk }}">Frequência</a>
+    </div></div>
+<section class="painel"><h3>Dados</h3><dl class="detalhes">
+    <div><dt>Telefone</dt><dd>{{ aluno.telefone|default:"—" }}</dd></div>
+    <div><dt>Data de nascimento</dt><dd>{{ aluno.data_nascimento|date:"d/m/Y" }}</dd></div>
+    <div><dt>Plano</dt><dd>{{ matricula_atual.plano.nome|default:"—" }}</dd></div>
+    <div><dt>Matrícula</dt><dd>{% include 'painel/_badge_matricula.html' with situacao=matricula_atual.situacao_efetiva %}</dd></div>
+    <div><dt>Vencimento</dt><dd>{{ matricula_atual.data_vencimento|date:"d/m/Y"|default:"—" }}</dd></div>
+    <div><dt>Ficha</dt><dd>{% include 'painel/_badge_ficha.html' with ficha=ficha_ativa %}</dd></div>
+    <div><dt>Presenças</dt><dd>{{ total_presencas }}</dd></div></dl></section>
+<div class="grade-paineis">
+    <section class="painel"><h3>Fichas anteriores</h3>{% if fichas_anteriores %}<ul class="lista-itens">{% for f in fichas_anteriores %}
+        <li><a href="{% url 'treinos:detalhe' f.pk %}">{{ f.data_inicio|date:"d/m/Y" }} a {{ f.data_validade|date:"d/m/Y" }}</a><span class="badge badge-neutro">{{ f.get_situacao_display }}</span></li>{% endfor %}</ul>
+        {% else %}{% include 'painel/_vazio.html' with texto='Nenhuma ficha anterior.' %}{% endif %}</section>
+    <section class="painel"><h3>Histórico de treinadores</h3>{% if vinculos %}<ul class="lista-itens">{% for v in vinculos %}
+        <li><span>{{ v.treinador }}</span><span class="detalhe">{{ v.data_inicio|date:"d/m/Y" }} → {% if v.data_fim %}{{ v.data_fim|date:"d/m/Y" }}{% else %}atual{% endif %}</span></li>{% endfor %}</ul>
+        {% else %}{% include 'painel/_vazio.html' with texto='Nenhum vínculo registrado.' %}{% endif %}</section>
+    <section class="painel"><h3>Matrículas</h3>{% if matriculas %}<ul class="lista-itens">{% for m in matriculas %}
+        <li><span>{{ m.plano.nome }}<br><span class="detalhe">{{ m.data_inicio|date:"d/m/Y" }} a {{ m.data_vencimento|date:"d/m/Y" }}</span></span>{% include 'painel/_badge_matricula.html' with situacao=m.situacao_efetiva %}</li>{% endfor %}</ul>
+        {% else %}{% include 'painel/_vazio.html' with texto='Sem matrículas.' %}{% endif %}</section>
+    <section class="painel"><h3>Presenças recentes</h3>{% if presencas_recentes %}<ul class="lista-itens">{% for p in presencas_recentes %}
+        <li><span>{{ p.data|date:"d/m/Y" }} às {{ p.data_hora|time:"H:i" }}</span><span class="detalhe">{{ p.registrado_por|nome_exibicao }}</span></li>{% endfor %}</ul>
+        {% else %}{% include 'painel/_vazio.html' with texto='Nenhuma presença registrada.' %}{% endif %}</section>
+</div>
+{% endblock %}

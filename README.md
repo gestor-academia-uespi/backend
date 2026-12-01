@@ -62,10 +62,66 @@ em uso: o sistema é feito com Templates, Views e Forms tradicionais do Django.
   catálogo de exercícios. Usa o painel `/admin/` do Django e, nas fases seguintes, telas
   próprias para o que envolve regra de negócio.
 
-## Painel do administrador
+## Como entrar
 
-Depois de `migrate` e `criar_dados_demo`, entre em `/admin/` com `admin@demo.academia.local`
-(senha `demo12345`) e abra `/painel/`. A tela de login própria (`/entrar/`) ainda não existe.
+Depois de `migrate` e `criar_dados_demo`, abra `http://127.0.0.1:8000/entrar/` e entre com e-mail e
+senha (veja os usuários de demonstração acima). Cada perfil cai no seu painel. Para recuperar a
+senha use "Esqueci minha senha": em desenvolvimento o e-mail aparece no terminal do `runserver`.
+
+## Funcionalidades e rotas
+
+| Perfil | Rota | O que faz |
+|---|---|---|
+| Todos | `/entrar/`, `/sair/` (POST), `/inicio/` | login por e-mail, logout, redirecionamento por perfil |
+| Todos | `/senha/recuperar/`, `/senha/alterar/` | recuperação por e-mail e troca de senha |
+| Administrador | `/painel/` | dashboard com dados reais (alunos, vigentes, treinadores, matrículas por situação, atividades) |
+| Administrador | `/painel/alunos/` (+ `novo/`, `<id>/`, `<id>/editar/`, `<id>/inativar/`, `<id>/vinculo/`) | cadastro, edição, inativação, histórico e vínculo com treinador |
+| Administrador | `/painel/treinadores/` (+ `novo/`, `<id>/`, `editar/`, `inativar/`) | cadastro e gestão de treinadores (CREF validado) |
+| Administrador | `/painel/vinculos/` | vincular, trocar ou remover o treinador de um aluno |
+| Administrador | `/painel/matriculas/` (+ `nova/`, `editar/`, `renovar/`, `trancar/`, `cancelar/`, `reativar/`) | matrículas com filtros |
+| Administrador | `/painel/avisos/`, `/painel/relatorios/` | avisos e relatórios do RF21 |
+| Administrador | `/admin/` | planos, catálogo de exercícios e grupos musculares (Django Admin) |
+| Treinador | `/treinador/`, `/treinador/alunos/`, `/treinador/avisos/` | dashboard, seus alunos (RF07) e avisos de ficha |
+| Treinador | `/treinador/fichas/` (+ `aluno/<id>/nova/`, `<id>/`, `<id>/editar/`, `<id>/renovar/`) | montar, editar e renovar fichas por dia da semana |
+| Treinador | `/treinador/frequencia/` e `/treinador/frequencia/historico/` | presença em lote e histórico por período |
+| Aluno | `/aluno/`, `/aluno/ficha/`, `/aluno/historico/`, `/aluno/dados/` | treino do dia, ficha completa, frequência e fichas anteriores, dados |
+| Aluno | `/aluno/acesso-bloqueado/` | única página liberada sem matrícula vigente (RN01) |
+
+Financeiro e Produtos (menu do administrador) são páginas informativas: não há requisitos nem
+models para eles, e o sistema não mostra números inventados.
+
+## Principais regras de negócio implementadas nas telas
+
+- Acesso por perfil verificado no servidor; treinador só alcança alunos vinculados a ele (busca sempre
+  pelo dono, nunca só pelo id); aluno só vê os próprios dados.
+- RN01: aluno sem matrícula vigente (vencida, trancada, cancelada ou inexistente) é redirecionado para a
+  página de bloqueio em todas as telas. Renovar a matrícula restabelece o acesso.
+- Matrículas nunca são excluídas: trancar, cancelar (definitivo), reativar (só trancadas) e renovar
+  (cria a matrícula seguinte, começando no dia após o vencimento). `VENCIDA` é calculada pela data.
+- Alunos e treinadores nunca são excluídos: inativação por `usuario.is_active`.
+- Cadastro cria `Usuario` e `Aluno`/`Treinador` na mesma transação; CPF e CREF validados e únicos; consentimento
+  LGPD obrigatório no cadastro do aluno.
+- Troca de treinador sempre por `aluno.trocar_treinador()` (grava o histórico).
+- Ficha: só exercícios ativos do catálogo; uma ficha ativa por aluno; renovar copia a ficha anterior e a move
+  para o histórico na mesma transação (validade padrão de 45 dias, editável).
+- Frequência: uma presença por aluno por dia, só para alunos do treinador e com matrícula vigente na data.
+- Avisos: ficha a 7 dias do vencimento (ou vencida), matrícula a 7 dias do vencimento (ou vencida), aluno sem
+  treinador (admin) e aluno sem ficha (treinador).
+
+## Testes
+
+```bash
+python manage.py check
+python manage.py makemigrations --check
+python manage.py test        # 135 testes: 45 originais + os das telas
+```
+
+## Configuração para publicação
+
+Por padrão o projeto roda em modo de desenvolvimento. Para publicar, defina variáveis de ambiente:
+`DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY=<chave longa e secreta>`, `DJANGO_ALLOWED_HOSTS=seu.dominio` e, para enviar
+e-mails de verdade, `DJANGO_EMAIL_BACKEND` e as configurações de SMTP. Com `DJANGO_DEBUG=0` sem chave secreta o
+sistema se recusa a iniciar. Nunca versione senhas ou chaves.
 
 ## Estrutura do projeto
 
@@ -75,9 +131,11 @@ accounts/      Usuario, Treinador, Aluno, HistoricoVinculo; login e permissões
 treinos/       GrupoMuscular, Exercicio (catálogo), FichaTreino, DiaTreino, ItemTreino
 planos/        Plano, Matricula
 frequencia/    Frequencia
-dashboard/     painel do administrador (frontend Impulse Fit): rotas e views
-templates/     templates globais (base.html, páginas de erro) e templates/dashboard/
-static/        CSS e JavaScript globais e static/dashboard/
+dashboard/     painel do administrador (frontend Impulse Fit): views, formulários, relatórios
+area_treinador/ painel do treinador: dashboard, alunos e avisos
+area_aluno/    painel do aluno: treino do dia, ficha, histórico e bloqueio RN01
+templates/     globais (base, erros), painel/ (layout e componentes), registration/ e pastas por área
+static/        CSS e JavaScript globais, static/dashboard/ (painéis) e static/treinos/ (montagem da ficha)
 docs/          documento de requisitos do professor e guia da estrutura do backend
 ```
 
@@ -113,11 +171,9 @@ responsável pela interface e pelas funcionalidades de gestão.
 - [x] **Integração do frontend (painel Impulse Fit):** templates, CSS e JavaScript recebidos do grupo
       integrados em `/painel/` (somente Administrador), ainda com dados de demonstração. Detalhes e
       o que falta ligar ao banco em [docs/INTEGRACAO_FRONTEND.md](docs/INTEGRACAO_FRONTEND.md).
-- [ ] **Fase 2 — Fichas de treino (telas e funcionalidades)**
-- [ ] **Fase 3 — Planos e matrículas (telas e funcionalidades)**
-- [ ] **Fase 4 — Frequência**
-- [ ] **Fase 5 — Avisos e relatórios**
-- [ ] **Fase 6 — Auditoria e acabamento final**
+- [x] **Login, perfis, cadastros, vínculos, matrículas, fichas, frequência, avisos e relatórios** (telas
+      e regras descritas acima).
+- [ ] **Auditoria (RNF04):** pendente de aprovação do mecanismo (não implementada).
 
 ## Regras de negócio já garantidas pelo backend
 

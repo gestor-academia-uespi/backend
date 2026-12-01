@@ -1,0 +1,19 @@
+{% extends 'painel/base_painel.html' %}
+{% load painel_tags %}
+{% block titulo %}Meus dados{% endblock %}
+{% block topo_titulo %}Meus dados{% endblock %}
+{% block topo_subtitulo %}Informações do seu cadastro{% endblock %}
+{% block corpo %}
+<section class="painel" style="margin-top:24px"><dl class="detalhes">
+    <div><dt>Nome</dt><dd>{{ aluno.usuario|nome_exibicao }}</dd></div>
+    <div><dt>E-mail</dt><dd>{{ aluno.usuario.email }}</dd></div>
+    <div><dt>Data de nascimento</dt><dd>{{ aluno.data_nascimento|date:"d/m/Y" }}</dd></div>
+    <div><dt>Treinador</dt><dd>{{ aluno.treinador|default:"Não definido" }}</dd></div>
+    <div><dt>Plano</dt><dd>{{ matricula.plano.nome }}</dd></div>
+    <div><dt>Matrícula</dt><dd>{% include 'painel/_badge_matricula.html' with situacao=matricula.situacao_efetiva %} até {{ matricula.data_vencimento|date:"d/m/Y" }}</dd></div></dl></section>
+<section class="painel painel-form"><h3>Contato</h3>
+    <form method="post" novalidate class="formulario">{% csrf_token %}{% include 'painel/_erros_form.html' %}
+        {% include 'painel/_campo.html' with campo=form.telefone %}
+        <div><button type="submit" class="btn btn-primario">Salvar telefone</button></div></form>
+    <p class="texto-suave" style="margin-top:14px">Para alterar outros dados, procure a recepção. <a href="{% url 'accounts:senha_alterar' %}">Alterar senha</a></p></section>
+{% endblock %}

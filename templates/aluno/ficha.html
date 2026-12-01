@@ -1,0 +1,22 @@
+{% extends 'painel/base_painel.html' %}
+{% load painel_tags %}
+{% block titulo %}Minha ficha{% endblock %}
+{% block topo_titulo %}Minha ficha{% endblock %}
+{% block topo_subtitulo %}Treino por dia da semana{% endblock %}
+{% block corpo %}
+{% if not ficha %}
+<section class="painel" style="margin-top:24px"><div class="vazio"><p>Sua ficha ainda não foi montada. Procure seu treinador.</p></div></section>
+{% else %}
+{% for nivel, texto in avisos %}<div class="aviso-bloco {% if nivel == 'perigo' %}perigo{% endif %}"><strong>Aviso</strong>{{ texto }}</div>{% endfor %}
+<section class="painel" style="margin-top:22px"><dl class="detalhes">
+    <div><dt>Treinador</dt><dd>{{ ficha.treinador }}</dd></div>
+    <div><dt>Início</dt><dd>{{ ficha.data_inicio|date:"d/m/Y" }}</dd></div>
+    <div><dt>Validade</dt><dd>{{ ficha.data_validade|date:"d/m/Y" }} {% include 'painel/_badge_ficha.html' with ficha=ficha %}</dd></div></dl>
+    {% if ficha.observacao %}<p class="texto-suave" style="margin-top:14px">{{ ficha.observacao }}</p>{% endif %}</section>
+<nav class="abas" aria-label="Dias da semana">
+    {% for n, rotulo, tem, atual in abas %}<a href="?dia={{ n }}" class="{% if atual %}ativo{% endif %} {% if tem %}tem-treino{% endif %}">{{ rotulo|slice:":3" }}</a>{% endfor %}
+</nav>
+{% if dia %}{% include 'treinos/_dia_treino.html' %}
+{% else %}<section class="painel"><div class="vazio"><p><strong>Dia de descanso.</strong> Sem treino na {{ dia_escolhido|lower }}.</p></div></section>{% endif %}
+{% endif %}
+{% endblock %}

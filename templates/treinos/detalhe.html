@@ -1,0 +1,34 @@
+{% extends 'painel/base_painel.html' %}
+{% load painel_tags %}
+{% block titulo %}Ficha de {{ ficha.aluno }}{% endblock %}
+{% block topo_titulo %}Ficha de treino{% endblock %}
+{% block topo_subtitulo %}{{ ficha.aluno }}{% endblock %}
+{% block corpo %}
+<div class="pagina-titulo">
+    <div><h2>{{ ficha.aluno.usuario|nome_exibicao }} {% include 'painel/_badge_ficha.html' with ficha=ficha %}</h2>
+        <p>De {{ ficha.data_inicio|date:"d/m/Y" }} até {{ ficha.data_validade|date:"d/m/Y" }} · criada por {{ ficha.treinador }}</p></div>
+    <div class="acoes">
+        {% if ficha.situacao == 'ATIVA' %}
+        <a class="btn btn-secundario" href="{% url 'treinos:editar' ficha.pk %}">Editar</a>
+        <a class="btn btn-primario" href="{% url 'treinos:renovar' ficha.pk %}">Renovar</a>
+        {% endif %}
+        <a class="btn btn-secundario" href="{% url 'area_treinador:aluno_detalhe' ficha.aluno.pk %}">Voltar ao aluno</a>
+    </div>
+</div>
+{% if ficha.situacao == 'ATIVA' and ficha.esta_vencida %}
+<div class="aviso-bloco perigo"><strong>Ficha vencida</strong>Renove a ficha para o aluno continuar com o treino em dia.</div>
+{% elif ficha.situacao == 'ATIVA' and ficha.dias_para_vencer <= 7 %}
+<div class="aviso-bloco"><strong>Ficha perto de vencer</strong>Vence {{ ficha.dias_para_vencer|dias_texto }}.</div>
+{% endif %}
+{% if ficha.observacao %}<section class="painel" style="margin-top:18px"><h3>Observações</h3><p class="texto-suave">{{ ficha.observacao }}</p></section>{% endif %}
+<div style="margin-top:18px">
+{% for dia in dias %}{% include 'treinos/_dia_treino.html' %}
+{% empty %}{% include 'painel/_vazio.html' with texto='Esta ficha não tem dias de treino.' %}{% endfor %}
+</div>
+{% if anteriores %}
+<section class="painel"><h3>Outras fichas deste aluno</h3>
+<ul class="lista-itens">{% for f in anteriores %}
+<li><a href="{% url 'treinos:detalhe' f.pk %}">{{ f.data_inicio|date:"d/m/Y" }} a {{ f.data_validade|date:"d/m/Y" }}</a><span class="badge badge-neutro">{{ f.get_situacao_display }}</span></li>
+{% endfor %}</ul></section>
+{% endif %}
+{% endblock %}

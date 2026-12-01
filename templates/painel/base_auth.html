@@ -1,0 +1,20 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Impulse Fit | {% block titulo %}Entrar{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'dashboard/css/style.css' %}?v=5">
+    <link rel="stylesheet" href="{% static 'dashboard/css/componentes.css' %}?v=1">
+</head>
+<body class="auth-pagina">
+<main class="auth-caixa">
+    <div class="logo">IMPULSE <span>FIT</span></div>
+    <h1>{% block auth_titulo %}{% endblock %}</h1>
+    <p class="auth-sub">{% block auth_sub %}{% endblock %}</p>
+    {% include '_mensagens.html' %}
+    {% block auth_corpo %}{% endblock %}
+    <p class="auth-rodape"><a href="{% url 'accounts:home' %}">← Voltar à página inicial</a></p>
+</main>
+</body>
+</html>

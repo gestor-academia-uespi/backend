@@ -1,0 +1,19 @@
+{% extends 'painel/base_painel.html' %}
+{% load painel_tags %}
+{% block titulo %}Histórico{% endblock %}
+{% block topo_titulo %}Histórico{% endblock %}
+{% block topo_subtitulo %}Frequência e fichas anteriores{% endblock %}
+{% block corpo %}
+<div class="grade-paineis">
+    <section class="painel"><h3>Frequência ({{ total }} presença{{ total|pluralize }})</h3>
+        <form method="get" class="filtros">
+            <div class="campo pequeno"><label for="inicio">De</label><input type="date" id="inicio" name="inicio" value="{{ inicio|date:'Y-m-d' }}"></div>
+            <div class="campo pequeno"><label for="fim">Até</label><input type="date" id="fim" name="fim" value="{{ fim|date:'Y-m-d' }}"></div>
+            <button type="submit" class="btn btn-secundario">Filtrar</button></form>
+        {% if presencas %}<ul class="lista-itens">{% for p in presencas %}<li><span>{{ p.data|date:"d/m/Y (D)" }}</span><span class="detalhe">{{ p.data_hora|time:"H:i" }}</span></li>{% endfor %}</ul>
+        {% else %}{% include 'painel/_vazio.html' with texto='Nenhuma presença no período.' %}{% endif %}</section>
+    <section class="painel"><h3>Fichas anteriores</h3>
+        {% if fichas_anteriores %}<ul class="lista-itens">{% for f in fichas_anteriores %}<li><a href="{% url 'area_aluno:ficha_anterior' f.pk %}">{{ f.data_inicio|date:"d/m/Y" }} a {{ f.data_validade|date:"d/m/Y" }}</a><span class="detalhe">{{ f.treinador }}</span></li>{% endfor %}</ul>
+        {% else %}{% include 'painel/_vazio.html' with texto='Você ainda não tem fichas anteriores.' %}{% endif %}</section>
+</div>
+{% endblock %}

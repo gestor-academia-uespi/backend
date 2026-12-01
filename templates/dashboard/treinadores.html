@@ -1,0 +1,62 @@
+{% extends 'painel/base_painel.html' %}
+{% load painel_tags %}
+
+{% block titulo %}Treinadores{% endblock %}
+{% block topo_titulo %}Treinadores{% endblock %}
+{% block topo_subtitulo %}Gerenciamento dos treinadores da academia{% endblock %}
+
+{% block corpo %}
+<div class="pagina-titulo">
+    <div><h2>Lista de treinadores</h2><p>{{ treinadores|length }} treinador{{ treinadores|length|pluralize:",es" }} encontrado{{ treinadores|length|pluralize }}.</p></div>
+    <a class="btn btn-primario" href="{% url 'dashboard:treinador_novo' %}">+ Novo treinador</a>
+</div>
+
+<section class="painel">
+    <form method="get" class="filtros" role="search">
+        <div class="campo">
+            <label for="q">Pesquisar pelo nome</label>
+            <input type="search" id="q" name="q" value="{{ q }}" placeholder="Nome do treinador...">
+        </div>
+        <div class="campo pequeno">
+            <label for="status">Acesso</label>
+            <select id="status" name="status">
+                <option value="">Todos</option>
+                <option value="ativos" {% if status == 'ativos' %}selected{% endif %}>Ativos</option>
+                <option value="inativos" {% if status == 'inativos' %}selected{% endif %}>Inativos</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-secundario">Filtrar</button>
+        {% if q or status %}<a class="btn btn-secundario" href="{% url 'dashboard:treinadores' %}">Limpar</a>{% endif %}
+    </form>
+
+    {% if treinadores %}
+    <div class="tabela-wrap">
+        <table class="tabela">
+            <thead><tr><th>Nome</th><th>CREF</th><th>Especialidade</th><th>Alunos</th><th>Situação</th><th>Ações</th></tr></thead>
+            <tbody>
+            {% for t in treinadores %}
+                <tr class="{% if not t.usuario.is_active %}inativo{% endif %}">
+                    <td><a href="{% url 'dashboard:treinador_detalhe' t.pk %}">{{ t.usuario|nome_exibicao }}</a><small>{{ t.usuario.email }}</small></td>
+                    <td>{{ t.cref }}</td>
+                    <td>{{ t.especialidade|default:"—" }}</td>
+                    <td>{{ t.total_alunos }}</td>
+                    <td>{% if t.usuario.is_active %}<span class="badge badge-ativa">Ativo</span>{% else %}<span class="badge badge-inativo">Inativo</span>{% endif %}</td>
+                    <td class="acoes-celula">
+                        <a class="btn btn-secundario btn-pequeno" href="{% url 'dashboard:treinador_detalhe' t.pk %}">Ver</a>
+                        <a class="btn btn-secundario btn-pequeno" href="{% url 'dashboard:treinador_editar' t.pk %}">Editar</a>
+                        {% if t.usuario.is_active %}
+                        <a class="btn btn-perigo btn-pequeno" href="{% url 'dashboard:treinador_inativar' t.pk %}">Inativar</a>
+                        {% else %}
+                        <a class="btn btn-primario btn-pequeno" href="{% url 'dashboard:treinador_reativar' t.pk %}">Reativar</a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        {% include 'painel/_vazio.html' with texto='Nenhum treinador encontrado.' %}
+    {% endif %}
+</section>
+{% endblock %}

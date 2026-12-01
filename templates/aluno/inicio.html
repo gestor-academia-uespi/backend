@@ -1,0 +1,25 @@
+{% extends 'painel/base_painel.html' %}
+{% load painel_tags %}
+{% block titulo %}Treino de hoje{% endblock %}
+{% block topo_titulo %}Treino de hoje{% endblock %}
+{% block topo_subtitulo %}{{ dia_nome }}, {% now "d/m/Y" %}{% endblock %}
+{% block corpo %}
+{% for nivel, texto in avisos %}<div class="aviso-bloco {% if nivel == 'perigo' %}perigo{% endif %}"><strong>Aviso</strong>{{ texto }}</div>{% endfor %}
+<section class="cards" style="margin-top:22px">
+    <div class="card"><div class="card-topo"><p>Treinador</p><span class="icone">⚑</span></div><h3 style="font-size:18px">{{ aluno.treinador|default:"Não definido" }}</h3><small>Responsável pela sua ficha</small></div>
+    <div class="card"><div class="card-topo"><p>Matrícula</p><span class="icone">▣</span></div><h3 style="font-size:18px">{{ matricula.plano.nome }}</h3><small>Vence em {{ matricula.data_vencimento|date:"d/m/Y" }}</small></div>
+    <div class="card"><div class="card-topo"><p>Ficha</p><span class="icone">☰</span></div><h3 style="font-size:18px">{% if ficha %}até {{ ficha.data_validade|date:"d/m/Y" }}{% else %}—{% endif %}</h3><small>{% include 'painel/_badge_ficha.html' with ficha=ficha %}</small></div>
+    <div class="card"><div class="card-topo"><p>Presenças no mês</p><span class="icone">✓</span></div><h3>{{ presencas_mes }}</h3><small><a href="{% url 'area_aluno:historico' %}">Ver histórico</a></small></div>
+</section>
+<div style="margin-top:22px">
+{% if not ficha %}
+<section class="painel"><div class="vazio"><p>Sua ficha ainda não foi montada. Procure seu treinador.</p></div></section>
+{% elif dia %}
+{% include 'treinos/_dia_treino.html' %}
+<a class="btn btn-secundario" href="{% url 'area_aluno:ficha' %}">Ver os outros dias</a>
+{% else %}
+<section class="painel"><div class="vazio"><p><strong>Dia de descanso.</strong> Você não tem treino na {{ dia_nome|lower }}.</p>
+<a class="btn btn-primario btn-pequeno" href="{% url 'area_aluno:ficha' %}">Ver os outros dias</a></div></section>
+{% endif %}
+</div>
+{% endblock %}

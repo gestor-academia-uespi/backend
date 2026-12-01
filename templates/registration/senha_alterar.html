@@ -1,0 +1,16 @@
+{% extends 'painel/base_painel.html' %}
+{% block titulo %}Alterar senha{% endblock %}
+{% block topo_titulo %}Alterar senha{% endblock %}
+{% block topo_subtitulo %}Mantenha sua conta protegida{% endblock %}
+{% block corpo %}
+<section class="painel painel-form">
+    <form method="post" novalidate class="formulario">
+        {% csrf_token %}
+        {% include 'painel/_erros_form.html' %}
+        {% include 'painel/_campo.html' with campo=form.old_password %}
+        {% include 'painel/_campo.html' with campo=form.new_password1 %}
+        {% include 'painel/_campo.html' with campo=form.new_password2 %}
+        <button type="submit" class="btn btn-primario">Salvar nova senha</button>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'painel/base_painel.html' %}
+{% block titulo %}Renovar ficha{% endblock %}
+{% block topo_titulo %}Renovar ficha{% endblock %}
+{% block topo_subtitulo %}{{ ficha.aluno }}{% endblock %}
+{% block corpo %}
+<section class="painel painel-form" style="margin-top:24px">
+    <p class="texto-suave">A renovação cria uma cópia da ficha atual (dias e exercícios) e move a anterior para o histórico, que continua consultável. Depois você poderá ajustar a nova ficha.</p>
+    <form method="post" novalidate class="formulario" style="margin-top:18px">
+        {% csrf_token %}
+        {% include 'painel/_erros_form.html' %}
+        {% include 'painel/_campo.html' with campo=form.data_validade %}
+        {% include 'painel/_campo.html' with campo=form.observacao %}
+        <div class="acoes-form" style="margin-top:0">
+            <button type="submit" class="btn btn-primario">Renovar ficha</button>
+            <a class="btn btn-secundario" href="{% url 'treinos:detalhe' ficha.pk %}">Cancelar</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

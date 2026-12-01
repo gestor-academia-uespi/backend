@@ -1,0 +1,25 @@
+{# Um dia de treino em leitura. Contexto: dia #}
+<section class="painel treino-dia">
+    <h3>{{ dia.get_dia_semana_display }}: {{ dia.nome_treino }}</h3>
+    {% if dia.grupos_musculares.all %}
+    <div class="grupos-tags">{% for g in dia.grupos_musculares.all %}<span>{{ g.nome }}</span>{% endfor %}</div>
+    {% endif %}
+    {% for item in dia.itens.all %}
+    <article class="exercicio-card">
+        <header>
+            <h4>{{ forloop.counter }}. {{ item.exercicio.nome }}</h4>
+            <span class="prescricao">{{ item.series }} x {{ item.repeticoes }}</span>
+        </header>
+        <div class="metricas">
+            <span><b>Grupo</b>{{ item.exercicio.grupo_muscular.nome }}</span>
+            {% if item.carga_kg is not None %}<span><b>Carga</b>{{ item.carga_kg|floatformat:"-2" }} kg</span>{% endif %}
+            {% if item.descanso_s is not None %}<span><b>Descanso</b>{{ item.descanso_s }} s</span>{% endif %}
+        </div>
+        {% if item.observacao %}<p><strong>Obs.:</strong> {{ item.observacao }}</p>{% endif %}
+        {% if item.exercicio.forma_execucao %}<p>{{ item.exercicio.forma_execucao }}</p>{% endif %}
+        {% if item.exercicio.link_midia %}<p><a href="{{ item.exercicio.link_midia }}" target="_blank" rel="noopener noreferrer">Ver vídeo ou imagem</a></p>{% endif %}
+    </article>
+    {% empty %}
+    <p class="texto-suave">Nenhum exercício neste dia.</p>
+    {% endfor %}
+</section>

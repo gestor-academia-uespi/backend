@@ -1,0 +1,6 @@
+{% load painel_tags %}
+<a href="{% url 'area_aluno:inicio' %}" class="{% ativo 'area_aluno:inicio' %}"><span>▦</span> Treino de hoje</a>
+<a href="{% url 'area_aluno:ficha' %}" class="{% ativo 'area_aluno:ficha' %}"><span>☰</span> Minha ficha</a>
+<a href="{% url 'area_aluno:historico' %}" class="{% ativo 'area_aluno:historico' %}"><span>✓</span> Histórico</a>
+<a href="{% url 'area_aluno:dados' %}" class="{% ativo 'area_aluno:dados' %}"><span>♙</span> Meus dados</a>
+<a href="{% url 'accounts:senha_alterar' %}" class="{% ativo 'accounts:senha_alterar' %}"><span>⚙</span> Alterar senha</a>

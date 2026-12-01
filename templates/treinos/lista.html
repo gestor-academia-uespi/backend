@@ -1,0 +1,37 @@
+{% extends 'painel/base_painel.html' %}
+{% load painel_tags %}
+{% block titulo %}Fichas de treino{% endblock %}
+{% block topo_titulo %}Fichas de treino{% endblock %}
+{% block topo_subtitulo %}Monte, edite e renove as fichas dos seus alunos{% endblock %}
+{% block corpo %}
+<div class="pagina-titulo"><div><h2>Alunos e fichas</h2><p>Somente alunos vinculados a você.</p></div></div>
+<section class="painel">
+    <form method="get" class="filtros" role="search">
+        <div class="campo"><label for="q">Pesquisar aluno</label><input type="search" id="q" name="q" value="{{ q }}" placeholder="Nome do aluno..."></div>
+        <button type="submit" class="btn btn-secundario">Filtrar</button>
+        {% if q %}<a class="btn btn-secundario" href="{% url 'treinos:lista' %}">Limpar</a>{% endif %}
+    </form>
+    {% if alunos %}
+    <div class="tabela-wrap"><table class="tabela">
+        <thead><tr><th>Aluno</th><th>Ficha atual</th><th>Validade</th><th>Ações</th></tr></thead>
+        <tbody>
+        {% for a in alunos %}
+        <tr>
+            <td><a href="{% url 'area_treinador:aluno_detalhe' a.pk %}">{{ a.usuario|nome_exibicao }}</a></td>
+            <td>{% include 'painel/_badge_ficha.html' with ficha=a.ficha_ativa %}</td>
+            <td>{% if a.ficha_ativa %}{{ a.ficha_ativa.data_validade|date:"d/m/Y" }}<small>{{ a.ficha_ativa.dias_para_vencer|dias_texto }}</small>{% else %}—{% endif %}</td>
+            <td class="acoes-celula">
+                {% if a.ficha_ativa %}
+                <a class="btn btn-secundario btn-pequeno" href="{% url 'treinos:detalhe' a.ficha_ativa.pk %}">Ver</a>
+                <a class="btn btn-secundario btn-pequeno" href="{% url 'treinos:editar' a.ficha_ativa.pk %}">Editar</a>
+                <a class="btn btn-primario btn-pequeno" href="{% url 'treinos:renovar' a.ficha_ativa.pk %}">Renovar</a>
+                {% else %}
+                <a class="btn btn-primario btn-pequeno" href="{% url 'treinos:nova' a.pk %}">Criar ficha</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody></table></div>
+    {% else %}{% include 'painel/_vazio.html' with texto='Nenhum aluno encontrado.' %}{% endif %}
+</section>
+{% endblock %}

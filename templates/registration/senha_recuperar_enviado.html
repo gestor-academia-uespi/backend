@@ -1,0 +1,7 @@
+{% extends 'painel/base_auth.html' %}
+{% block titulo %}Link enviado{% endblock %}
+{% block auth_titulo %}Confira seu e-mail{% endblock %}
+{% block auth_sub %}Se o e-mail informado estiver cadastrado e ativo, você receberá as instruções em instantes. Se não chegar, olhe também a caixa de spam.{% endblock %}
+{% block auth_corpo %}
+<p class="auth-links"><a class="btn btn-secundario btn-largo" href="{% url 'accounts:entrar' %}">Voltar ao login</a></p>
+{% endblock %}

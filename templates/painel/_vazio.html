@@ -1,0 +1,2 @@
+{# Estado de lista vazia. Uso: {% include 'painel/_vazio.html' with texto='Nenhum aluno encontrado.' %} #}
+<div class="vazio"><p>{{ texto }}</p>{% if link %}<a class="btn btn-primario btn-pequeno" href="{{ link }}">{{ link_texto }}</a>{% endif %}</div>

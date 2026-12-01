@@ -1,0 +1,27 @@
+{% extends 'painel/base_painel.html' %}
+
+{% block titulo %}{% if treinador %}Editar treinador{% else %}Novo treinador{% endif %}{% endblock %}
+{% block topo_titulo %}{% if treinador %}Editar treinador{% else %}Novo treinador{% endif %}{% endblock %}
+{% block topo_subtitulo %}{% if treinador %}{{ treinador }}{% else %}Preencha os dados para cadastrar{% endif %}{% endblock %}
+
+{% block corpo %}
+<section class="painel painel-form" style="margin-top:24px">
+    <form method="post" novalidate class="formulario">
+        {% csrf_token %}
+        {% include 'painel/_erros_form.html' %}
+        <div class="grade-form">
+            <div class="largo">{% include 'painel/_campo.html' with campo=form.nome %}</div>
+            {% include 'painel/_campo.html' with campo=form.email %}
+            {% include 'painel/_campo.html' with campo=form.cref %}
+            {% include 'painel/_campo.html' with campo=form.telefone %}
+            {% include 'painel/_campo.html' with campo=form.especialidade %}
+            {% include 'painel/_campo.html' with campo=form.senha %}
+            {% include 'painel/_campo.html' with campo=form.senha_confirmacao %}
+        </div>
+        <div class="acoes-form">
+            <button type="submit" class="btn btn-primario">{% if treinador %}Salvar alterações{% else %}Cadastrar treinador{% endif %}</button>
+            <a class="btn btn-secundario" href="{% if treinador %}{% url 'dashboard:treinador_detalhe' treinador.pk %}{% else %}{% url 'dashboard:treinadores' %}{% endif %}">Cancelar</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

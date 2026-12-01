@@ -1,0 +1,16 @@
+{% extends base_template|default:'painel/base_painel.html' %}
+{# Tela genérica de confirmação (inativar, cancelar...). Contexto: titulo, pergunta, detalhes, botao, voltar #}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block topo_titulo %}{{ titulo }}{% endblock %}
+{% block topo_subtitulo %}Confirme a operação{% endblock %}
+{% block corpo %}
+<section class="painel confirmacao">
+    <h3>{{ pergunta }}</h3>
+    {% if detalhes %}<p class="texto-suave">{{ detalhes }}</p>{% endif %}
+    <form method="post" class="acoes-form">
+        {% csrf_token %}
+        <button type="submit" class="btn {{ botao_classe|default:'btn-perigo' }}">{{ botao }}</button>
+        <a class="btn btn-secundario" href="{{ voltar }}">Cancelar</a>
+    </form>
+</section>
+{% endblock %}

@@ -1,182 +1,84 @@
+{% extends 'painel/base_painel.html' %}
+{% load painel_tags %}
 
-{% load static %}
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block titulo %}Dashboard{% endblock %}
+{% block topo_titulo %}Dashboard{% endblock %}
+{% block topo_subtitulo %}Visão geral da academia{% endblock %}
 
-    <title>Impulse Fit | Dashboard</title>
-
-<link rel="stylesheet" href="{% static 'dashboard/css/style.css' %}?v=3"></head>
-
-<body>
-
-    <div class="container">
-
-        <aside class="sidebar">
-
-            <div class="logo">
-                IMPULSE <span>FIT</span>
-            </div>
-
-            <p class="menu-titulo">MENU PRINCIPAL</p>
-
-          
-<nav>
-    <a href="{% url 'dashboard:inicio' %}" class="ativo">
-        <span>▦</span> Dashboard
-    </a>
-
-    <a href="{% url 'dashboard:alunos' %}">
-        <span>♙</span> Alunos
-    </a>
-
-    <a href="{% url 'dashboard:matriculas' %}">
-        <span>▣</span> Matrículas
-    </a>
-
-    <a href="{% url 'dashboard:financeiro' %}">
-        <span>R$</span> Financeiro
-    </a>
-
-    <a href="{% url 'dashboard:treinos' %}">
-        <span>⚑</span> Treinos
-    </a>
-
-    <a href="{% url 'dashboard:produtos' %}">
-        <span>▤</span> Produtos
-    </a>
-
-    <a href="{% url 'dashboard:relatorios' %}">
-        <span>▥</span> Relatórios
-    </a>
-
-    <a href="{% url 'dashboard:configuracoes' %}">
-        <span>⚙</span> Configurações
-    </a>
-</nav>
-
-
-            <div class="sidebar-footer">
-                <span class="status"></span>
-                Sistema Impulse Fit
-                <small>Gestão de academia</small>
-            </div>
-
-        </aside>
-
-        <main class="conteudo">
-
-            <header class="topbar">
-                <div>
-                    <h2>Dashboard</h2>
-                    <p>Visão geral da academia</p>
-                </div>
-
-                <div class="usuario">
-                    <div class="avatar">A</div>
-                    <div>
-                        <strong>Administrador</strong>
-                        <small>Gestor</small>
-                    </div>
-                </div>
-            </header>
-
-            <section class="boas-vindas">
-                <div>
-                    <span class="subtitulo">PAINEL DE CONTROLE</span>
-                    <h1>Bem-vindo ao <span>Impulse Fit!</span></h1>
-                    <p>Acompanhe o desempenho e os indicadores da sua academia.</p>
-                </div>
-            </section>
-
-            <section class="secao-titulo">
-                <h2>Indicadores gerais</h2>
-                <p>Resumo da sua academia</p>
-            </section>
-
-            
-<section class="cards">
-
-    <div class="card">
-        <div class="card-topo">
-            <p>Total de alunos</p>
-            <span class="icone">♙</span>
-        </div>
-        <h3>120</h3>
-        <small>Alunos cadastrados</small>
+{% block corpo %}
+<section class="boas-vindas">
+    <div>
+        <span class="subtitulo">PAINEL DE CONTROLE</span>
+        <h1>Bem-vindo ao <span>Impulse Fit!</span></h1>
+        <p>Acompanhe os indicadores reais da sua academia.</p>
     </div>
-
-    <div class="card">
-        <div class="card-topo">
-            <p>Alunos ativos</p>
-            <span class="icone">✓</span>
-        </div>
-        <h3>98</h3>
-        <small>Matrículas ativas</small>
-    </div>
-
-    <div class="card">
-        <div class="card-topo">
-            <p>Mensalidades recebidas</p>
-            <span class="icone">R$</span>
-        </div>
-        <h3 class="destaque">R$ 8.500,00</h3>
-        <small>Valores recebidos no mês</small>
-    </div>
-
-    <div class="card">
-        <div class="card-topo">
-            <p>Produtos cadastrados</p>
-            <span class="icone">▤</span>
-        </div>
-        <h3>35</h3>
-        <small>Itens no estoque</small>
-    </div>
-
 </section>
 
-            
-<section class="painel-inferior">
+<section class="secao-titulo">
+    <h2>Indicadores gerais</h2>
+    <p>Dados atuais do sistema</p>
+</section>
 
+<section class="cards">
+    <div class="card">
+        <div class="card-topo"><p>Total de alunos</p><span class="icone">♙</span></div>
+        <h3>{{ total_alunos }}</h3>
+        <small>Alunos cadastrados{% if alunos_inativos %} ({{ alunos_inativos }} inativo{{ alunos_inativos|pluralize }}){% endif %}</small>
+    </div>
+    <div class="card">
+        <div class="card-topo"><p>Com matrícula vigente</p><span class="icone">✓</span></div>
+        <h3>{{ alunos_vigentes }}</h3>
+        <small>Alunos com acesso liberado</small>
+    </div>
+    <div class="card">
+        <div class="card-topo"><p>Treinadores</p><span class="icone">⚑</span></div>
+        <h3>{{ total_treinadores }}</h3>
+        <small>Treinadores ativos</small>
+    </div>
+    <div class="card">
+        <div class="card-topo"><p>Matrículas a vencer</p><span class="icone">!</span></div>
+        <h3>{{ a_vencer|length }}</h3>
+        <small>Vencem em até {{ dias_aviso }} dias</small>
+    </div>
+</section>
+
+{% if vencidas or a_vencer %}
+<div class="aviso-bloco {% if vencidas %}perigo{% endif %}">
+    <strong>Atenção às matrículas</strong>
+    {% if vencidas %}{{ vencidas|length }} aluno{{ vencidas|length|pluralize }} com matrícula vencida. {% endif %}
+    {% if a_vencer %}{{ a_vencer|length }} matrícula{{ a_vencer|length|pluralize }} vence{{ a_vencer|length|pluralize:",m" }} nos próximos {{ dias_aviso }} dias. {% endif %}
+    <a href="{% url 'dashboard:avisos' %}">Ver avisos</a>
+</div>
+{% endif %}
+
+<section class="painel-inferior">
     <div class="painel">
         <div class="painel-cabecalho">
             <h3>Atividades recentes</h3>
-            <span>Últimas atualizações</span>
+            <span>Últimos registros do sistema</span>
         </div>
-
-        <div class="mensagem-vazia">
-            <p>✓ João Silva realizou uma matrícula.</p>
-            <p>✓ Maria Santos efetuou o pagamento.</p>
-            <p>✓ Pedro Oliveira foi cadastrado.</p>
-        </div>
+        {% if atividades %}
+        <ul class="lista-itens">
+            {% for data, texto in atividades %}
+            <li><span>{{ texto }}</span><span class="detalhe sem-quebra">{{ data|date:"d/m/Y" }}</span></li>
+            {% endfor %}
+        </ul>
+        {% else %}
+            {% include 'painel/_vazio.html' with texto='Nenhuma atividade registrada ainda.' %}
+        {% endif %}
     </div>
 
     <div class="painel">
         <div class="painel-cabecalho">
-            <h3>Resumo financeiro</h3>
-            <span>Movimentações do mês</span>
+            <h3>Matrículas por situação</h3>
+            <span>Considerando as datas de vencimento</span>
         </div>
-
-        <div class="mensagem-vazia">
-            <p>Mensalidades: R$ 7.000,00</p>
-            <p>Diárias: R$ 1.000,00</p>
-            <p>Produtos: R$ 500,00</p>
-            <p><strong>Total: R$ 8.500,00</strong></p>
-        </div>
+        <ul class="lista-itens">
+            {% for rotulo, total, classe in por_situacao %}
+            <li><span><span class="badge badge-{{ classe }}">{{ rotulo }}</span></span><strong>{{ total }}</strong></li>
+            {% endfor %}
+        </ul>
+        <div class="acoes-form"><a class="btn btn-secundario btn-pequeno" href="{% url 'dashboard:matriculas' %}">Ver matrículas</a></div>
     </div>
-
 </section>
-
-
-            <footer class="rodape">
-                Impulse Fit © 2026 — Sistema de Gestão de Academia
-            </footer>
-
-        </main>
-
-    </div>
-
-</body>
-</html>
+{% endblock %}

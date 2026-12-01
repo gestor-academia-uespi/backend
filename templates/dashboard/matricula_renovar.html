@@ -1,0 +1,26 @@
+{% extends 'painel/base_painel.html' %}
+{% load painel_tags %}
+
+{% block titulo %}Renovar matrícula{% endblock %}
+{% block topo_titulo %}Renovar matrícula{% endblock %}
+{% block topo_subtitulo %}{{ matricula.aluno }}{% endblock %}
+
+{% block corpo %}
+<section class="painel painel-form" style="margin-top:24px">
+    <dl class="detalhes" style="margin-bottom:20px">
+        <div><dt>Plano atual</dt><dd>{{ matricula.plano.nome }}</dd></div>
+        <div><dt>Vencimento</dt><dd>{{ matricula.data_vencimento|date:"d/m/Y" }}</dd></div>
+        <div><dt>Situação</dt><dd>{% include 'painel/_badge_matricula.html' with situacao=matricula.situacao_efetiva %}</dd></div>
+    </dl>
+    <p class="texto-suave">A renovação cria a matrícula seguinte: começa no dia depois do vencimento (ou hoje, se já venceu) e dura o tempo do plano. O acesso do aluno é restabelecido automaticamente.</p>
+    <form method="post" novalidate class="formulario" style="margin-top:18px">
+        {% csrf_token %}
+        {% include 'painel/_erros_form.html' %}
+        {% include 'painel/_campo.html' with campo=form.plano %}
+        <div class="acoes-form" style="margin-top:0">
+            <button type="submit" class="btn btn-primario">Renovar matrícula</button>
+            <a class="btn btn-secundario" href="{% url 'dashboard:matriculas' %}">Cancelar</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

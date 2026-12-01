@@ -1,353 +1,99 @@
+{% extends 'painel/base_painel.html' %}
+{% load painel_tags %}
 
-{% load static %}
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Impulse Fit | Matrículas</title>
-    <link rel="stylesheet" href="{% static 'dashboard/css/style.css' %}">
-</head>
-<body>
+{% block titulo %}Matrículas{% endblock %}
+{% block topo_titulo %}Matrículas{% endblock %}
+{% block topo_subtitulo %}Controle de matrículas e planos{% endblock %}
 
-<div class="container">
+{% block corpo %}
+<section class="secao-titulo">
+    <h2>Resumo das matrículas</h2>
+    <p>A situação considera a data de vencimento: matrícula ativa com vencimento passado conta como vencida</p>
+</section>
 
-    <aside class="sidebar">
-        <div class="logo">IMPULSE <span>FIT</span></div>
-        <p class="menu-titulo">MENU PRINCIPAL</p>
+<section class="cards cards-5">
+    <div class="card">
+        <div class="card-topo"><p>Total</p><span class="icone">▣</span></div>
+        <h3>{{ total }}</h3><small>Matrículas cadastradas</small>
+    </div>
+    <div class="card">
+        <div class="card-topo"><p>Ativas</p><span class="icone">✓</span></div>
+        <h3>{{ contagem.ATIVA }}</h3><small>Planos em andamento</small>
+    </div>
+    <div class="card">
+        <div class="card-topo"><p>Vencidas</p><span class="icone">!</span></div>
+        <h3>{{ contagem.VENCIDA }}</h3><small>Precisam de renovação</small>
+    </div>
+    <div class="card">
+        <div class="card-topo"><p>Trancadas</p><span class="icone">⏸</span></div>
+        <h3>{{ contagem.TRANCADA }}</h3><small>Acesso suspenso</small>
+    </div>
+    <div class="card">
+        <div class="card-topo"><p>Canceladas</p><span class="icone">×</span></div>
+        <h3>{{ contagem.CANCELADA }}</h3><small>Matrículas canceladas</small>
+    </div>
+</section>
 
-        <nav>
-            <a href="{% url 'dashboard:inicio' %}">▦ Dashboard</a>
-            <a href="{% url 'dashboard:alunos' %}">♙ Alunos</a>
-            <a href="{% url 'dashboard:matriculas' %}" class="ativo">▣ Matrículas</a>
-            <a href="{% url 'dashboard:financeiro' %}">R$ Financeiro</a>
-            <a href="{% url 'dashboard:treinos' %}">⚑ Treinos</a>
-            <a href="{% url 'dashboard:produtos' %}">▤ Produtos</a>
-            <a href="{% url 'dashboard:relatorios' %}">▥ Relatórios</a>
-            <a href="{% url 'dashboard:configuracoes' %}">⚙ Configurações</a>
-        </nav>
+<div class="pagina-titulo">
+    <div><h2>Lista de matrículas</h2><p>{{ matriculas|length }} registro{{ matriculas|length|pluralize }}.</p></div>
+    <a class="btn btn-primario" href="{% url 'dashboard:matricula_nova' %}">+ Nova matrícula</a>
+</div>
 
-        <div class="sidebar-footer">
-            <span class="status"></span>
-            Sistema Impulse Fit
-            <small>Gestão de academia</small>
+<section class="painel">
+    <form method="get" class="filtros" role="search">
+        <div class="campo">
+            <label for="q">Pesquisar aluno</label>
+            <input type="search" id="q" name="q" value="{{ q }}" placeholder="Nome do aluno...">
         </div>
-    </aside>
-
-    <main class="conteudo">
-
-        <header class="topbar">
-            <div>
-                <h2>Matrículas</h2>
-                <p>Gerenciamento de matrículas</p>
-            </div>
-
-            <div class="usuario">
-                <div class="avatar">A</div>
-                <div>
-                    <strong>Administrador</strong>
-                    <small>Gestor</small>
-                </div>
-            </div>
-        </header>
-
-        <section class="boas-vindas">
-            <div>
-                <span class="subtitulo">GESTÃO DA ACADEMIA</span>
-                <h1>Controle de <span>Matrículas</span></h1>
-                <p>Gerencie planos, mensalidades e matrículas dos alunos.</p>
-            </div>
-        </section>
-
-        <section class="secao-titulo">
-            <h2>Resumo das matrículas</h2>
-            <p>Indicadores de acompanhamento</p>
-        </section>
-
-        <section class="cards">
-            <div class="card">
-                <div class="card-topo">
-                    <p>Total de matrículas</p>
-                    <span class="icone">▣</span>
-                </div>
-                <h3 id="totalMatriculas">120</h3>
-
-                <small>Matrículas cadastradas</small>
-            </div>
-
-            <div class="card">
-                <div class="card-topo">
-                    <p>Ativas</p>
-                    <span class="icone">✓</span>
-                </div>
-                <h3 id="matriculasAtivas">98</h3>
-                <small>Planos em andamento</small>
-            </div>
-
-            <div class="card">
-                <div class="card-topo">
-                    <p>Pendentes</p>
-                    <span class="icone">!</span>
-                </div>
-                <h3 id="matriculasPendentes">12</h3>
-                <small>Pagamentos pendentes</small>
-            </div>
-
-            <div class="card">
-                <div class="card-topo">
-                    <p>Canceladas</p>
-                    <span class="icone">×</span>
-                </div>
-                <h3 id="matriculasCanceladas"   >10</h3>
-                <small>Matrículas canceladas</small>
-            </div>
-        </section>
-        <!-- FORMULÁRIO DE NOVA MATRÍCULA -->
-<div id="modalMatricula"
-     style="display:none; position:fixed; inset:0;
-     background:rgba(0,0,0,0.8); z-index:1000;
-     justify-content:center; align-items:center; padding:20px;">
-
-    <div style="background:#1c1c1c; padding:30px;
-    border-radius:12px; width:100%; max-width:500px;">
-
-        <h2 style="margin-bottom:20px;">Nova Matrícula</h2>
-
-        <form id="formMatricula">
-
-            <label>Nome do aluno</label>
-            <input type="text" id="nomeAluno"
-                   placeholder="Digite o nome do aluno" required>
-
-            <br><br>
-
-            <label>Plano</label>
-            <select id="planoAluno" required>
-                <option value="">Selecione um plano</option>
-                <option>Mensal</option>
-                <option>Diária</option>
-                <option>3 dias por semana</option>
+        <div class="campo pequeno">
+            <label for="situacao">Situação</label>
+            <select id="situacao" name="situacao">
+                <option value="">Todas</option>
+                {% for valor, rotulo in opcoes_situacao %}
+                <option value="{{ valor }}" {% if situacao == valor %}selected{% endif %}>{{ rotulo }}</option>
+                {% endfor %}
             </select>
+        </div>
+        <div class="campo pequeno">
+            <label for="plano">Plano</label>
+            <select id="plano" name="plano">
+                <option value="">Todos</option>
+                {% for p in planos %}
+                <option value="{{ p.pk }}" {% if plano == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.nome }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-secundario">Filtrar</button>
+        {% if q or situacao or plano %}<a class="btn btn-secundario" href="{% url 'dashboard:matriculas' %}">Limpar</a>{% endif %}
+    </form>
 
-            <br><br>
-
-            <label>Valor (R$)</label>
-            <input type="number" id="valorAluno"
-                   placeholder="Ex: 100" min="0.01"
-                   step="0.01" required>
-
-            <br><br>
-
-            <label>Data da matrícula</label>
-            <input type="date" id="dataMatricula" required>
-
-            <br><br>
-
-            <div style="display:flex; gap:10px;">
-
-                <button type="submit"
-                    style="background:#ed1c24; color:white;
-                    border:0; padding:12px; border-radius:6px;
-                    cursor:pointer;">
-                    Cadastrar
-                </button>
-
-                <button type="button" onclick="fecharFormulario()"
-                    style="background:#444; color:white;
-                    border:0; padding:12px; border-radius:6px;
-                    cursor:pointer;">
-                    Cancelar
-                </button>
-
-            </div>
-
-        </form>
+    {% if matriculas %}
+    <div class="tabela-wrap">
+        <table class="tabela">
+            <thead><tr><th>Aluno</th><th>Plano</th><th>Valor</th><th>Início</th><th>Vencimento</th><th>Situação</th><th>Ações</th></tr></thead>
+            <tbody>
+            {% for m in matriculas %}
+                <tr>
+                    <td><a href="{% url 'dashboard:aluno_detalhe' m.aluno.pk %}">{{ m.aluno.usuario|nome_exibicao }}</a></td>
+                    <td>{{ m.plano.nome }}</td>
+                    <td class="sem-quebra">R$ {{ m.plano.valor|floatformat:2 }}</td>
+                    <td>{{ m.data_inicio|date:"d/m/Y" }}</td>
+                    <td>{{ m.data_vencimento|date:"d/m/Y" }}</td>
+                    <td>{% include 'painel/_badge_matricula.html' with situacao=m.situacao_efetiva %}</td>
+                    <td class="acoes-celula">
+                        {% if m.situacao != 'CANCELADA' %}<a class="btn btn-secundario btn-pequeno" href="{% url 'dashboard:matricula_editar' m.pk %}">Editar</a>{% endif %}
+                        {% if m.situacao == 'ATIVA' %}<a class="btn btn-primario btn-pequeno" href="{% url 'dashboard:matricula_renovar' m.pk %}">Renovar</a>{% endif %}
+                        {% if m.situacao_efetiva == 'ATIVA' %}<a class="btn btn-secundario btn-pequeno" href="{% url 'dashboard:matricula_trancar' m.pk %}">Trancar</a>{% endif %}
+                        {% if m.situacao == 'TRANCADA' %}<a class="btn btn-primario btn-pequeno" href="{% url 'dashboard:matricula_reativar' m.pk %}">Reativar</a>{% endif %}
+                        {% if m.situacao == 'ATIVA' or m.situacao == 'TRANCADA' %}<a class="btn btn-perigo btn-pequeno" href="{% url 'dashboard:matricula_cancelar' m.pk %}">Cancelar</a>{% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
     </div>
-</div>
-
-        <section class="painel">
-            <div class="painel-cabecalho">
-    <div>
-        <h3>Lista de matrículas</h3>
-        <span>Registros ilustrativos</span>
-    </div>
-
-    <button type="button" onclick="abrirFormulario()"
-        style="background:#ed1c24; color:white; border:0;
-        padding:12px 18px; border-radius:6px; cursor:pointer;">
-        + Nova Matrícula
-    </button>
-</div>
-            <div style="overflow-x:auto;">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Aluno</th>
-                            <th>Plano</th>
-                            <th>Valor</th>
-                            <th>Data</th>
-                            <th>Status</th>
-                            <th>Ação</th>
-                        </tr>
-                    </thead>
-
-                    <tbody  id="listaMatriculas">
-                        <tr>
-                            <td>João Silva</td>
-                            <td>Mensal</td>
-                            <td>R$ 100,00</td>
-                            <td>01/11/2026</td>
-                            <td><span class="status">Ativa</span></td>
-                        </tr>
-
-                        <tr>
-                            <td>Maria Santos</td>
-                            <td>3 dias por semana</td>
-                            <td>R$ 80,00</td>
-                            <td>05/11/2026</td>
-                            <td><span class="status">Ativa</span></td>
-                        </tr>
-
-                        <tr>
-                            <td>Pedro Oliveira</td>
-                            <td>Diária</td>
-                            <td>R$ 20,00</td>
-                            <td>10/11/2026</td>
-                            <td><span class="status">Ativa</span></td>
-                        </tr>
-
-                        <tr>
-                            <td>Ana Costa</td>
-                            <td>Mensal</td>
-                            <td>R$ 100,00</td>
-                            <td>12/11/2026</td>
-                            <td><span class="status">Pendente</span></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        <footer class="rodape">
-            Impulse Fit © 2026 — Sistema de Gestão de Academia
-        </footer>
-
-    </main>
-</div>
-<script>
-
-// Abrir formulário
-function abrirFormulario() {
-    document.getElementById('modalMatricula').style.display = 'flex';
-}
-
-// Fechar formulário
-function fecharFormulario() {
-    document.getElementById('modalMatricula').style.display = 'none';
-}
-
-// Cadastrar matrícula
-document.getElementById('formMatricula').addEventListener('submit', function(event) {
-    event.preventDefault();
-
-    const nome = document.getElementById('nomeAluno').value;
-    const plano = document.getElementById('planoAluno').value;
-    const valor = Number(document.getElementById('valorAluno').value);
-    const data = document.getElementById('dataMatricula').value;
-
-    const dataFormatada = data.split('-').reverse().join('/');
-
-    const novaLinha = document.createElement('tr');
-
-    novaLinha.innerHTML = `
-    <td>${nome}</td>
-    <td>${plano}</td>
-    <td>R$ ${valor.toFixed(2).replace('.', ',')}</td>
-    <td>${dataFormatada}</td>
-    <td>
-        <select onchange="alterarStatus(this)">
-            <option value="Ativa" selected>Ativa</option>
-            <option value="Pendente">Pendente</option>
-            <option value="Cancelada">Cancelada</option>
-        </select>
-    </td>
-    <td>
-        <button type="button" onclick="excluirMatricula(this)">
-            Excluir
-        </button>
-    </td>
-`;
-
-    document.getElementById('listaMatriculas').appendChild(novaLinha);
-
-    // Atualizar indicadores
-const total = document.getElementById('totalMatriculas');
-const ativas = document.getElementById('matriculasAtivas');
-
-total.textContent = Number(total.textContent) + 1;
-ativas.textContent = Number(ativas.textContent) + 1;
-
-    alert('Matrícula cadastrada com sucesso!');
-
-    document.getElementById('formMatricula').reset();
-    fecharFormulario();
-});
-// Excluir matrícula
-// Excluir matrícula
-function excluirMatricula(botao) {
-
-    const confirmar = confirm('Deseja realmente excluir esta matrícula?');
-
-    if (confirmar) {
-
-        const linha = botao.closest('tr');
-
-        const status = linha.dataset.status || 'Ativa';
-
-        // Atualizar total
-        const total = document.getElementById('totalMatriculas');
-        total.textContent = Number(total.textContent) - 1;
-
-        // Atualizar indicador do status
-        const indicador = document.getElementById(
-            'matriculas' + status + 's'
-        );
-
-        indicador.textContent = Number(indicador.textContent) - 1;
-
-        // Remover linha
-        linha.remove();
-
-        alert('Matrícula excluída com sucesso!');
-    }
-}// Alterar status da matrícula
-function alterarStatus(select) {
-
-    const linha = select.closest('tr');
-
-    const statusAnterior = linha.dataset.status || 'Ativa';
-    const novoStatus = select.value;
-
-    // Atualizar quantidade do status anterior
-    const indicadorAnterior = document.getElementById(
-        'matriculas' + statusAnterior + 's'
-    );
-
-    // Atualizar quantidade do novo status
-    const indicadorNovo = document.getElementById(
-        'matriculas' + novoStatus + 's'
-    );
-
-    indicadorAnterior.textContent =
-        Number(indicadorAnterior.textContent) - 1;
-
-    indicadorNovo.textContent =
-        Number(indicadorNovo.textContent) + 1;
-
-    // Guardar o novo status
-    linha.dataset.status = novoStatus;
-}
-</script>
-
-</body>
-</html>
+    {% else %}
+        {% include 'painel/_vazio.html' with texto='Nenhuma matrícula encontrada.' %}
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'painel/base_painel.html' %}
+{% load painel_tags %}
+{% block titulo %}Meus alunos{% endblock %}
+{% block topo_titulo %}Meus alunos{% endblock %}
+{% block topo_subtitulo %}Alunos vinculados a você{% endblock %}
+{% block corpo %}
+<div class="pagina-titulo"><div><h2>Lista de alunos</h2><p>{{ alunos|length }} aluno{{ alunos|length|pluralize }}.</p></div></div>
+<section class="painel">
+    <form method="get" class="filtros" role="search">
+        <div class="campo"><label for="q">Pesquisar pelo nome</label><input type="search" id="q" name="q" value="{{ q }}" placeholder="Nome do aluno..."></div>
+        <button type="submit" class="btn btn-secundario">Filtrar</button>
+        {% if q %}<a class="btn btn-secundario" href="{% url 'area_treinador:alunos' %}">Limpar</a>{% endif %}
+    </form>
+    {% if alunos %}
+    <div class="tabela-wrap"><table class="tabela">
+        <thead><tr><th>Aluno</th><th>Matrícula</th><th>Ficha</th><th>Última presença</th><th>Ações</th></tr></thead><tbody>
+        {% for a in alunos %}<tr>
+            <td><a href="{% url 'area_treinador:aluno_detalhe' a.pk %}">{{ a.usuario|nome_exibicao }}</a><small>{{ a.telefone|default:"sem telefone" }}</small></td>
+            <td>{% include 'painel/_badge_matricula.html' with situacao=a.matricula_atual.situacao_efetiva %}<small>{% if a.matricula_atual %}vence {{ a.matricula_atual.data_vencimento|date:"d/m/Y" }}{% endif %}</small></td>
+            <td>{% include 'painel/_badge_ficha.html' with ficha=a.ficha_ativa %}<small>{% if a.ficha_ativa %}até {{ a.ficha_ativa.data_validade|date:"d/m/Y" }}{% endif %}</small></td>
+            <td>{{ a.ultima_presenca|date:"d/m/Y"|default:"—" }}</td>
+            <td class="acoes-celula"><a class="btn btn-secundario btn-pequeno" href="{% url 'area_treinador:aluno_detalhe' a.pk %}">Ver</a>
+                {% if a.ficha_ativa %}<a class="btn btn-secundario btn-pequeno" href="{% url 'treinos:editar' a.ficha_ativa.pk %}">Ficha</a>{% else %}<a class="btn btn-primario btn-pequeno" href="{% url 'treinos:nova' a.pk %}">Criar ficha</a>{% endif %}</td>
+        </tr>{% endfor %}</tbody></table></div>
+    {% else %}{% include 'painel/_vazio.html' with texto='Nenhum aluno encontrado.' %}{% endif %}
+</section>
+{% endblock %}

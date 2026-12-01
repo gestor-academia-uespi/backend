@@ -1,0 +1,12 @@
+{% load painel_tags %}
+<a href="{% url 'dashboard:inicio' %}" class="{% ativo 'dashboard:inicio' %}"><span>▦</span> Dashboard</a>
+<a href="{% url 'dashboard:alunos' %}" class="{% ativo 'dashboard:aluno' %}"><span>♙</span> Alunos</a>
+<a href="{% url 'dashboard:treinadores' %}" class="{% ativo 'dashboard:treinador' %}"><span>⚑</span> Treinadores</a>
+<a href="{% url 'dashboard:vinculos' %}" class="{% ativo 'dashboard:vinculo' %}"><span>⇄</span> Vínculos</a>
+<a href="{% url 'dashboard:matriculas' %}" class="{% ativo 'dashboard:matricula' %}"><span>▣</span> Matrículas</a>
+<a href="{% url 'dashboard:avisos' %}" class="{% ativo 'dashboard:avisos' %}"><span>!</span> Avisos</a>
+<a href="{% url 'dashboard:relatorios' %}" class="{% ativo 'dashboard:relatorios' %}"><span>▥</span> Relatórios</a>
+<a href="{% url 'dashboard:treinos' %}" class="{% ativo 'dashboard:treinos' %}"><span>☰</span> Treinos</a>
+<a href="{% url 'dashboard:financeiro' %}" class="{% ativo 'dashboard:financeiro' %}"><span>R$</span> Financeiro</a>
+<a href="{% url 'dashboard:produtos' %}" class="{% ativo 'dashboard:produtos' %}"><span>▤</span> Produtos</a>
+<a href="{% url 'dashboard:configuracoes' %}" class="{% ativo 'dashboard:configuracoes' %}"><span>⚙</span> Configurações</a>

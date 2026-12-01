@@ -1,0 +1,7 @@
+{% load painel_tags %}
+<a href="{% url 'area_treinador:inicio' %}" class="{% ativo 'area_treinador:inicio' %}"><span>▦</span> Dashboard</a>
+<a href="{% url 'area_treinador:alunos' %}" class="{% ativo 'area_treinador:aluno' %}"><span>♙</span> Meus alunos</a>
+<a href="{% url 'treinos:lista' %}" class="{% ativo 'treinos:' %}"><span>☰</span> Fichas de treino</a>
+<a href="{% url 'frequencia:registrar' %}" class="{% ativo 'frequencia:' %}"><span>✓</span> Frequência</a>
+<a href="{% url 'area_treinador:avisos' %}" class="{% ativo 'area_treinador:avisos' %}"><span>!</span> Avisos</a>
+<a href="{% url 'accounts:senha_alterar' %}" class="{% ativo 'accounts:senha_alterar' %}"><span>⚙</span> Alterar senha</a>

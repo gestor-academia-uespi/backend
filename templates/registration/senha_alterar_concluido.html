@@ -1,0 +1,10 @@
+{% extends 'painel/base_painel.html' %}
+{% block titulo %}Senha alterada{% endblock %}
+{% block topo_titulo %}Senha alterada{% endblock %}
+{% block topo_subtitulo %}Tudo certo{% endblock %}
+{% block corpo %}
+<section class="painel confirmacao">
+    <h3>Sua senha foi alterada com sucesso.</h3>
+    <a class="btn btn-primario" href="{% url 'accounts:inicio' %}">Voltar ao meu painel</a>
+</section>
+{% endblock %}

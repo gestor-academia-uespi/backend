@@ -10,7 +10,10 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import os
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -19,13 +22,24 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-7$=p03h0o^099uynz5g4#*%jgmm1wfj2o*@d8fy5$rt=md=ozr'
+# Configuração por variáveis de ambiente, para não deixar segredos no repositório.
+#   DJANGO_DEBUG=0            desliga o modo de desenvolvimento (obrigatório em produção)
+#   DJANGO_SECRET_KEY=...     chave secreta (obrigatória quando DJANGO_DEBUG=0)
+#   DJANGO_ALLOWED_HOSTS=a.com,b.com   hosts permitidos (em produção)
+# Sem nenhuma variável, o projeto roda em modo de desenvolvimento, como antes.
+DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+_CHAVE_DE_DESENVOLVIMENTO = 'django-insecure-chave-somente-para-desenvolvimento-local'
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', _CHAVE_DE_DESENVOLVIMENTO)
+if not DEBUG and SECRET_KEY == _CHAVE_DE_DESENVOLVIMENTO:
+    raise ImproperlyConfigured('Defina DJANGO_SECRET_KEY quando DJANGO_DEBUG=0.')
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [h.strip() for h in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',') if h.strip()]
+
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
 
 
 # Application definition
@@ -47,6 +61,8 @@ INSTALLED_APPS = [
     'treinos',
     'frequencia',
     'dashboard',  # painel do administrador (interface Impulse Fit)
+    'area_treinador',  # painel do treinador (/treinador/)
+    'area_aluno',  # painel do aluno (/aluno/)
 ]
 
 MIDDLEWARE = [
@@ -138,8 +154,16 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 AUTH_USER_MODEL = 'accounts.Usuario'
 
 # Para onde o sistema envia quem tenta acessar uma página privada sem estar logado.
-# A tela de login em si será criada na Fase 1 (RF01).
 LOGIN_URL = '/entrar/'
+# Depois do login, accounts.views.entrar leva cada perfil para o seu painel.
+LOGIN_REDIRECT_URL = '/inicio/'
+
+# Recuperação de senha (RF01): em desenvolvimento o e-mail aparece no terminal do runserver.
+# Para enviar de verdade, defina DJANGO_EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+# e as configurações de SMTP do Django (EMAIL_HOST etc.).
+EMAIL_BACKEND = os.environ.get('DJANGO_EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
+DEFAULT_FROM_EMAIL = os.environ.get('DJANGO_DEFAULT_FROM_EMAIL', 'Impulse Fit <nao-responda@impulsefit.local>')
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 3  # link de redefinição vale 3 horas
 
 # Django REST Framework
 REST_FRAMEWORK = {

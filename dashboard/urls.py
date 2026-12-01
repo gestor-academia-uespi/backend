@@ -7,11 +7,43 @@ app_name = 'dashboard'
 
 urlpatterns = [
     path('', views.inicio, name='inicio'),
+
+    # Alunos (RF14)
     path('alunos/', views.alunos, name='alunos'),
+    path('alunos/novo/', views.aluno_novo, name='aluno_novo'),
+    path('alunos/<int:pk>/', views.aluno_detalhe, name='aluno_detalhe'),
+    path('alunos/<int:pk>/editar/', views.aluno_editar, name='aluno_editar'),
+    path('alunos/<int:pk>/inativar/', views.aluno_status, {'ativo': False}, name='aluno_inativar'),
+    path('alunos/<int:pk>/reativar/', views.aluno_status, {'ativo': True}, name='aluno_reativar'),
+    path('alunos/<int:pk>/vinculo/', views.aluno_vinculo, name='aluno_vinculo'),
+
+    # Treinadores (RF15)
+    path('treinadores/', views.treinadores, name='treinadores'),
+    path('treinadores/novo/', views.treinador_novo, name='treinador_novo'),
+    path('treinadores/<int:pk>/', views.treinador_detalhe, name='treinador_detalhe'),
+    path('treinadores/<int:pk>/editar/', views.treinador_editar, name='treinador_editar'),
+    path('treinadores/<int:pk>/inativar/', views.treinador_status, {'ativo': False}, name='treinador_inativar'),
+    path('treinadores/<int:pk>/reativar/', views.treinador_status, {'ativo': True}, name='treinador_reativar'),
+
+    # Vínculos aluno <-> treinador (RF18)
+    path('vinculos/', views.vinculos, name='vinculos'),
+
+    # Matrículas (RF17)
     path('matriculas/', views.matriculas, name='matriculas'),
+    path('matriculas/nova/', views.matricula_nova, name='matricula_nova'),
+    path('matriculas/<int:pk>/editar/', views.matricula_editar, name='matricula_editar'),
+    path('matriculas/<int:pk>/renovar/', views.matricula_renovar, name='matricula_renovar'),
+    path('matriculas/<int:pk>/trancar/', views.matricula_acao, {'acao': 'trancar'}, name='matricula_trancar'),
+    path('matriculas/<int:pk>/cancelar/', views.matricula_acao, {'acao': 'cancelar'}, name='matricula_cancelar'),
+    path('matriculas/<int:pk>/reativar/', views.matricula_acao, {'acao': 'reativar'}, name='matricula_reativar'),
+
+    # Avisos e relatórios (RF21)
+    path('avisos/', views.avisos, name='avisos'),
+    path('relatorios/', views.relatorios, name='relatorios'),
+
+    # Módulos sem requisitos nem models: páginas informativas
     path('financeiro/', views.financeiro, name='financeiro'),
     path('treinos/', views.treinos, name='treinos'),
     path('produtos/', views.produtos, name='produtos'),
-    path('relatorios/', views.relatorios, name='relatorios'),
     path('configuracoes/', views.configuracoes, name='configuracoes'),
 ]

@@ -1,0 +1,34 @@
+{% extends 'painel/base_painel.html' %}
+{% load painel_tags %}
+{% block titulo %}Frequência{% endblock %}
+{% block topo_titulo %}Frequência{% endblock %}
+{% block topo_subtitulo %}Registre a presença dos seus alunos{% endblock %}
+{% block corpo %}
+<div class="pagina-titulo">
+    <div><h2>Registrar presença</h2><p>{{ data|date:"d/m/Y" }}{% if eh_hoje %} (hoje){% endif %}</p></div>
+    <a class="btn btn-secundario" href="{% url 'frequencia:historico' %}">Ver histórico</a>
+</div>
+<section class="painel">
+    <form method="get" class="filtros">
+        <div class="campo pequeno"><label for="id_data">Data</label><input type="date" id="id_data" name="data" value="{{ data|date:'Y-m-d' }}" max="{% now 'Y-m-d' %}"></div>
+        <button type="submit" class="btn btn-secundario">Trocar data</button>
+    </form>
+    {% if alunos %}
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="data" value="{{ data|date:'Y-m-d' }}">
+        <div class="lista-presenca">
+            {% for a in alunos %}
+            <label class="linha-presenca {% if a.presenca or not a.pode_registrar %}bloqueada{% endif %}">
+                <input type="checkbox" name="alunos" value="{{ a.pk }}" {% if a.presenca or not a.pode_registrar %}disabled{% endif %}>
+                <span class="nome">{{ a.usuario|nome_exibicao }}
+                    <small>{% if a.presenca %}Presente às {{ a.presenca.data_hora|time:"H:i" }}{% elif not a.pode_registrar %}Sem matrícula vigente: presença não permitida{% else %}Última presença: {{ a.ultima_presenca|date:"d/m/Y"|default:"nenhuma" }}{% endif %}</small></span>
+                {% if a.presenca %}<span class="badge badge-ativa">Presente</span>{% endif %}
+            </label>
+            {% endfor %}
+        </div>
+        <div class="acoes-form"><button type="submit" class="btn btn-primario">Registrar presenças marcadas</button></div>
+    </form>
+    {% else %}{% include 'painel/_vazio.html' with texto='Você ainda não tem alunos vinculados.' %}{% endif %}
+</section>
+{% endblock %}

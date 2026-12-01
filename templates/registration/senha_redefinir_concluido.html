@@ -1,0 +1,7 @@
+{% extends 'painel/base_auth.html' %}
+{% block titulo %}Senha alterada{% endblock %}
+{% block auth_titulo %}Senha alterada{% endblock %}
+{% block auth_sub %}Sua senha foi redefinida. Já pode entrar com a nova senha.{% endblock %}
+{% block auth_corpo %}
+<p class="auth-links"><a class="btn btn-primario btn-largo" href="{% url 'accounts:entrar' %}">Ir para o login</a></p>
+{% endblock %}

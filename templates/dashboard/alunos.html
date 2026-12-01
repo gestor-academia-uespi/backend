@@ -1,145 +1,76 @@
+{% extends 'painel/base_painel.html' %}
+{% load painel_tags %}
 
-{% load static %}
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Impulse Fit | Alunos</title>
-    <link rel="stylesheet" href="{% static 'dashboard/css/style.css' %}?v=5">
-</head>
-<body>
+{% block titulo %}Alunos{% endblock %}
+{% block topo_titulo %}Alunos{% endblock %}
+{% block topo_subtitulo %}Gerenciamento de alunos da academia{% endblock %}
 
-<div class="container">
-    <aside class="sidebar">
-        <div class="logo">IMPULSE <span>FIT</span></div>
-        <p class="menu-titulo">MENU PRINCIPAL</p>
-
-        <nav>
-            <a href="{% url 'dashboard:inicio' %}">▦ Dashboard</a>
-            <a href="{% url 'dashboard:alunos' %}" class="ativo">♙ Alunos</a>
-            <a href="{% url 'dashboard:matriculas' %}">▣ Matrículas</a>
-            <a href="{% url 'dashboard:financeiro' %}">R$ Financeiro</a>
-            <a href="{% url 'dashboard:treinos' %}">⚑ Treinos</a>
-            <a href="{% url 'dashboard:produtos' %}">▤ Produtos</a>
-            <a href="{% url 'dashboard:relatorios' %}">▥ Relatórios</a>
-            <a href="{% url 'dashboard:configuracoes' %}">⚙ Configurações</a>
-        </nav>
-
-        <div class="sidebar-footer">
-            <span class="status"></span>
-            Sistema Impulse Fit
-            <small>Gestão de academia</small>
-        </div>
-    </aside>
-
-    <main class="conteudo">
-        <header class="topbar">
-            <div>
-                <h2>Alunos</h2>
-                <p>Gerenciamento de alunos da academia</p>
-            </div>
-            <div class="usuario">
-                <div class="avatar">A</div>
-                <div>
-                    <strong>Administrador</strong>
-                    <small>Gestor</small>
-                </div>
-            </div>
-        </header>
-
-        <section class="boas-vindas">
-            <div>
-                <span class="subtitulo">GESTÃO DE ALUNOS</span>
-                <h1>Gerenciamento de <span>Alunos</span></h1>
-                <p>Consulte e organize os alunos cadastrados na academia.</p>
-            </div>
-        </section>
-
-        <section class="alunos-acoes">
-            <div>
-                <h2>Lista de alunos</h2>
-                <p>Consulte os registros da academia.</p>
-            </div>
-            <button class="btn-novo" type="button" id="abrirFormulario">
-                + Novo aluno
-            </button>
-        </section>
-
-        <section class="painel tabela-painel">
-            <div class="pesquisa">
-                <input type="search" id="pesquisaAluno"
-                       placeholder="Pesquisar aluno pelo nome...">
-            </div>
-
-            <div class="tabela-container">
-                <table class="tabela-alunos">
-                    <thead>
-                        <tr>
-                            <th>Nome</th>
-                            <th>Telefone</th>
-                            <th>Plano</th>
-                            <th>Matrícula</th>
-                            <th>Situação</th>
-                            <th>Ações</th>
-                        </tr>
-                    </thead>
-                    <tbody id="listaAlunos">
-                        <tr>
-                            <td colspan="6" class="sem-alunos">
-                                Nenhum aluno cadastrado.
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        <footer class="rodape">
-            Impulse Fit © 2026 — Sistema de Gestão de Academia
-        </footer>
-    </main>
-</div>
-
-<div class="modal" id="modalAluno">
-    <div class="modal-conteudo">
-        <div class="modal-cabecalho">
-            <div>
-                <h2>Novo aluno</h2>
-                <p>Preencha os dados para cadastrar.</p>
-            </div>
-            <button type="button" class="fechar-modal"
-                    id="fecharFormulario">&times;</button>
-        </div>
-
-        <form id="formAluno">
-            <label>Nome completo</label>
-            <input type="text" id="nomeAluno" required
-                   placeholder="Digite o nome do aluno">
-
-            <label>Telefone</label>
-            <input type="tel" id="telefoneAluno" required
-                   placeholder="(00) 00000-0000">
-
-            <label>Plano</label>
-            <select id="planoAluno" required>
-                <option value="">Selecione um plano</option>
-                <option value="Mensal">Mensal</option>
-                <option value="Diária">Diária</option>
-                <option value="3 dias por semana">3 dias por semana</option>
-            </select>
-
-            <label>Data da matrícula</label>
-            <input type="date" id="dataAluno" required>
-
-            <div class="modal-botoes">
-                <button type="button" class="btn-cancelar"
-                        id="cancelarFormulario">Cancelar</button>
-                <button type="submit" class="btn-novo">Salvar aluno</button>
-            </div>
-        </form>
+{% block corpo %}
+<div class="pagina-titulo">
+    <div>
+        <h2>Lista de alunos</h2>
+        <p>{{ alunos|length }} aluno{{ alunos|length|pluralize }} encontrado{{ alunos|length|pluralize }}.</p>
     </div>
+    <a class="btn btn-primario" href="{% url 'dashboard:aluno_novo' %}">+ Novo aluno</a>
 </div>
-<script src="{% static 'dashboard/js/alunos.js' %}?v=2"></script>
-</body>
-</html>
+
+<section class="painel">
+    <form method="get" class="filtros" role="search">
+        <div class="campo">
+            <label for="q">Pesquisar pelo nome</label>
+            <input type="search" id="q" name="q" value="{{ q }}" placeholder="Digite o nome do aluno...">
+        </div>
+        <div class="campo pequeno">
+            <label for="status">Acesso</label>
+            <select id="status" name="status">
+                <option value="">Todos</option>
+                <option value="ativos" {% if status == 'ativos' %}selected{% endif %}>Ativos</option>
+                <option value="inativos" {% if status == 'inativos' %}selected{% endif %}>Inativos</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-secundario">Filtrar</button>
+        {% if q or status %}<a class="btn btn-secundario" href="{% url 'dashboard:alunos' %}">Limpar</a>{% endif %}
+    </form>
+
+    {% if alunos %}
+    <div class="tabela-wrap">
+        <table class="tabela">
+            <thead>
+                <tr><th>Nome</th><th>Telefone</th><th>Treinador</th><th>Plano</th><th>Vencimento</th><th>Situação</th><th>Ações</th></tr>
+            </thead>
+            <tbody>
+            {% for aluno in alunos %}
+                <tr class="{% if not aluno.usuario.is_active %}inativo{% endif %}">
+                    <td><a href="{% url 'dashboard:aluno_detalhe' aluno.pk %}">{{ aluno.usuario|nome_exibicao }}</a><small>{{ aluno.usuario.email }}</small></td>
+                    <td>{{ aluno.telefone|default:"—" }}</td>
+                    <td>{% if aluno.treinador %}{{ aluno.treinador }}{% else %}<span class="badge badge-trancada">Sem treinador</span>{% endif %}</td>
+                    <td>{{ aluno.matricula_atual.plano.nome|default:"—" }}</td>
+                    <td>{{ aluno.matricula_atual.data_vencimento|date:"d/m/Y"|default:"—" }}</td>
+                    <td>
+                        {% include 'painel/_badge_matricula.html' with situacao=aluno.matricula_atual.situacao_efetiva %}
+                        {% if not aluno.usuario.is_active %}<span class="badge badge-inativo">Inativo</span>{% endif %}
+                    </td>
+                    <td class="acoes-celula">
+                        <a class="btn btn-secundario btn-pequeno" href="{% url 'dashboard:aluno_detalhe' aluno.pk %}">Ver</a>
+                        <a class="btn btn-secundario btn-pequeno" href="{% url 'dashboard:aluno_editar' aluno.pk %}">Editar</a>
+                        {% if aluno.usuario.is_active %}
+                        <a class="btn btn-perigo btn-pequeno" href="{% url 'dashboard:aluno_inativar' aluno.pk %}">Inativar</a>
+                        {% else %}
+                        <a class="btn btn-primario btn-pequeno" href="{% url 'dashboard:aluno_reativar' aluno.pk %}">Reativar</a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        {% if q or status %}
+            {% include 'painel/_vazio.html' with texto='Nenhum aluno encontrado com estes filtros.' %}
+        {% else %}
+            {% url 'dashboard:aluno_novo' as novo_url %}
+            {% include 'painel/_vazio.html' with texto='Nenhum aluno cadastrado ainda.' link=novo_url link_texto='Cadastrar o primeiro aluno' %}
+        {% endif %}
+    {% endif %}
+</section>
+{% endblock %}

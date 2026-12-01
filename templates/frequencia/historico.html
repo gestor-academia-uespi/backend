@@ -1,0 +1,25 @@
+{% extends 'painel/base_painel.html' %}
+{% load painel_tags %}
+{% block titulo %}Histórico de frequência{% endblock %}
+{% block topo_titulo %}Histórico de frequência{% endblock %}
+{% block topo_subtitulo %}Presenças dos seus alunos{% endblock %}
+{% block corpo %}
+<div class="pagina-titulo"><div><h2>{% if aluno %}{{ aluno }}{% else %}Todos os alunos{% endif %}</h2>
+    <p>{{ inicio|date:"d/m/Y" }} a {{ fim|date:"d/m/Y" }} · <strong>{{ total }}</strong> presença{{ total|pluralize }}</p></div>
+    <a class="btn btn-primario" href="{% url 'frequencia:registrar' %}">Registrar presença</a></div>
+<section class="painel">
+    <form method="get" class="filtros">
+        <div class="campo">{{ form.aluno.label_tag }}<select name="aluno" id="id_aluno">
+            <option value="">Todos os meus alunos</option>
+            {% for a in form.fields.aluno.queryset %}<option value="{{ a.pk }}" {% if aluno and aluno.pk == a.pk %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></div>
+        <div class="campo pequeno"><label for="id_inicio">De</label><input type="date" name="inicio" id="id_inicio" value="{{ inicio|date:'Y-m-d' }}"></div>
+        <div class="campo pequeno"><label for="id_fim">Até</label><input type="date" name="fim" id="id_fim" value="{{ fim|date:'Y-m-d' }}"></div>
+        <button type="submit" class="btn btn-secundario">Filtrar</button>
+    </form>
+    {% if presencas %}
+    <div class="tabela-wrap"><table class="tabela"><thead><tr><th>Aluno</th><th>Data</th><th>Hora</th><th>Registrado por</th></tr></thead><tbody>
+        {% for p in presencas %}<tr><td>{{ p.aluno.usuario|nome_exibicao }}</td><td>{{ p.data|date:"d/m/Y" }}</td><td>{{ p.data_hora|time:"H:i" }}</td><td>{{ p.registrado_por|nome_exibicao }}</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}{% include 'painel/_vazio.html' with texto='Nenhuma presença no período.' %}{% endif %}
+</section>
+{% endblock %}

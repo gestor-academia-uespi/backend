@@ -1,0 +1,54 @@
+{% extends 'painel/base_painel.html' %}
+{% load static %}
+{% block titulo %}{% if ficha %}Editar ficha{% else %}Nova ficha{% endif %}{% endblock %}
+{% block topo_titulo %}{% if ficha %}Editar ficha{% else %}Nova ficha{% endif %}{% endblock %}
+{% block topo_subtitulo %}{{ aluno }}{% endblock %}
+{% block corpo %}
+{% if ativa_existente %}
+<div class="aviso-bloco"><strong>{{ aluno }} já tem uma ficha ativa.</strong>Ao salvar esta, a anterior vai para o histórico. Para só ajustar a atual, use Editar; para copiar a atual, use Renovar.</div>
+{% endif %}
+<form method="post" novalidate class="formulario" style="margin-top:20px">
+    {% csrf_token %}
+    {% include 'painel/_erros_form.html' with form=c.ficha_form %}
+    {% if c.erro_geral %}<ul class="mensagens" role="alert"><li class="mensagem error">{{ c.erro_geral }}</li></ul>{% endif %}
+    <section class="painel">
+        <div class="grade-form">
+            {% include 'painel/_campo.html' with campo=c.ficha_form.data_validade %}
+            <div></div>
+            <div class="largo">{% include 'painel/_campo.html' with campo=c.ficha_form.observacao %}</div>
+        </div>
+        <div class="campo busca-exercicio"><label for="buscaExercicio">Filtrar exercícios do catálogo (nome ou grupo)</label>
+            <input type="search" id="buscaExercicio" placeholder="Ex.: supino, pernas..."></div>
+        <p class="dicas-ficha">Marque os dias de treino. Em cada dia, informe o nome do treino, escolha os grupos e adicione exercícios do catálogo. A ordem é opcional (em branco, vale a posição na lista).</p>
+    </section>
+
+    {% for b in c.blocos %}
+    <section class="dia-bloco {% if b.ativo %}ligado{% endif %}" data-dia>
+        <div class="dia-cabecalho">
+            <label class="liga"><input type="checkbox" name="dia{{ b.numero }}-ativo" {% if b.ativo %}checked{% endif %}> <h4>{{ b.rotulo }}</h4></label>
+        </div>
+        <div class="dia-conteudo">
+            {% if b.erro %}<ul class="mensagens" role="alert"><li class="mensagem error">{{ b.erro }}</li></ul>{% endif %}
+            {% include 'painel/_erros_form.html' with form=b.form %}
+            <div class="grade-form" style="margin-top:14px">
+                {% include 'painel/_campo.html' with campo=b.form.nome_treino %}
+                {% include 'painel/_campo.html' with campo=b.form.grupos_musculares %}
+            </div>
+            {{ b.formset.management_form }}
+            {% for e in b.formset.non_form_errors %}<small class="erro-campo">{{ e }}</small>{% endfor %}
+            <div data-itens style="margin-top:12px">
+                {% for f in b.formset %}{% include 'treinos/_item_linha.html' %}{% endfor %}
+            </div>
+            <template>{% with f=b.formset.empty_form %}{% include 'treinos/_item_linha.html' %}{% endwith %}</template>
+            <button type="button" class="btn btn-secundario btn-pequeno" data-adicionar style="margin-top:12px">+ Adicionar exercício</button>
+        </div>
+    </section>
+    {% endfor %}
+
+    <div class="acoes-form">
+        <button type="submit" class="btn btn-primario">Salvar ficha</button>
+        <a class="btn btn-secundario" href="{% if ficha %}{% url 'treinos:detalhe' ficha.pk %}{% else %}{% url 'treinos:lista' %}{% endif %}">Cancelar</a>
+    </div>
+</form>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'treinos/js/ficha.js' %}"></script>{% endblock %}

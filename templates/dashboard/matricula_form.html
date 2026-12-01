@@ -1,0 +1,24 @@
+{% extends 'painel/base_painel.html' %}
+
+{% block titulo %}{% if matricula %}Editar matrícula{% else %}Nova matrícula{% endif %}{% endblock %}
+{% block topo_titulo %}{% if matricula %}Editar matrícula{% else %}Nova matrícula{% endif %}{% endblock %}
+{% block topo_subtitulo %}{% if matricula %}{{ matricula.aluno }}{% else %}O acesso do aluno depende de uma matrícula vigente{% endif %}{% endblock %}
+
+{% block corpo %}
+<section class="painel painel-form" style="margin-top:24px">
+    <form method="post" novalidate class="formulario">
+        {% csrf_token %}
+        {% include 'painel/_erros_form.html' %}
+        <div class="grade-form">
+            <div class="largo">{% include 'painel/_campo.html' with campo=form.aluno %}</div>
+            <div class="largo">{% include 'painel/_campo.html' with campo=form.plano %}</div>
+            {% include 'painel/_campo.html' with campo=form.data_inicio %}
+            {% include 'painel/_campo.html' with campo=form.data_vencimento %}
+        </div>
+        <div class="acoes-form">
+            <button type="submit" class="btn btn-primario">{% if matricula %}Salvar alterações{% else %}Cadastrar matrícula{% endif %}</button>
+            <a class="btn btn-secundario" href="{% url 'dashboard:matriculas' %}">Cancelar</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

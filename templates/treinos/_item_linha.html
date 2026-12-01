@@ -1,0 +1,18 @@
+{# Uma linha de exercício. Contexto: f (ItemForm) #}
+<div class="item-linha">
+    {% for h in f.hidden_fields %}{{ h }}{% endfor %}
+    {% include 'painel/_campo.html' with campo=f.ordem %}
+    <div class="campo exercicio{% if f.exercicio.errors %} com-erro{% endif %}">
+        <label>Exercício</label>{{ f.exercicio }}
+        {% for e in f.exercicio.errors %}<small class="erro-campo">{{ e }}</small>{% endfor %}
+    </div>
+    {% include 'painel/_campo.html' with campo=f.series %}
+    {% include 'painel/_campo.html' with campo=f.repeticoes %}
+    {% include 'painel/_campo.html' with campo=f.carga_kg %}
+    {% include 'painel/_campo.html' with campo=f.descanso_s %}
+    <div class="obs">{% include 'painel/_campo.html' with campo=f.observacao %}</div>
+    <div class="remover">
+        <span hidden>{{ f.DELETE }}</span>
+        <button type="button" class="btn btn-perigo btn-pequeno" data-remover title="Remover exercício">×</button>
+    </div>
+</div>

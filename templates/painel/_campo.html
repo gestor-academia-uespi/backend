@@ -1,0 +1,11 @@
+{# Um campo de formulário Django com rótulo, ajuda e erros. Uso: {% include 'painel/_campo.html' with campo=form.nome %} #}
+<div class="campo{% if campo.errors %} com-erro{% endif %}{% if campo.field.widget.input_type == 'checkbox' %} campo-check{% endif %}">
+    {% if campo.field.widget.input_type == 'checkbox' %}
+        <label for="{{ campo.id_for_label }}">{{ campo }} <span>{{ campo.label }}</span></label>
+    {% else %}
+        <label for="{{ campo.id_for_label }}">{{ campo.label }}{% if campo.field.required %} <b class="obrigatorio" title="obrigatório">*</b>{% endif %}</label>
+        {{ campo }}
+    {% endif %}
+    {% if campo.help_text %}<small class="ajuda">{{ campo.help_text }}</small>{% endif %}
+    {% for erro in campo.errors %}<small class="erro-campo">{{ erro }}</small>{% endfor %}
+</div>

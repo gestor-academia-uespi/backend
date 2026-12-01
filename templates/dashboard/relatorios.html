@@ -1,0 +1,89 @@
+{% extends 'dashboard/pagina.html' %}
+{% load painel_tags %}
+
+{% block titulo %}Relatórios{% endblock %}
+{% block topo_titulo %}Relatórios{% endblock %}
+{% block topo_subtitulo %}Números reais calculados a partir do banco de dados{% endblock %}
+
+{% block corpo %}
+<section class="painel" style="margin-top:24px">
+    <form method="get" class="filtros">
+        {% include 'painel/_erros_form.html' %}
+        <div class="campo pequeno">{{ form.inicio.label_tag }}<input type="date" name="inicio" id="id_inicio" value="{{ inicio|date:'Y-m-d' }}"></div>
+        <div class="campo pequeno">{{ form.fim.label_tag }}<input type="date" name="fim" id="id_fim" value="{{ fim|date:'Y-m-d' }}"></div>
+        <div class="campo pequeno">
+            <label for="id_dias">{{ form.dias.label }}</label>
+            <select name="dias" id="id_dias">
+                {% for valor, rotulo in form.fields.dias.choices %}
+                <option value="{{ valor }}" {% if dias|stringformat:"s" == valor %}selected{% endif %}>{{ rotulo }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-secundario">Atualizar</button>
+    </form>
+</section>
+
+<section class="cards">
+    <div class="card"><div class="card-topo"><p>Alunos ativos</p><span class="icone">✓</span></div><h3>{{ alunos.ativos }}</h3><small>{{ alunos.com_matricula_vigente }} com matrícula vigente</small></div>
+    <div class="card"><div class="card-topo"><p>Alunos inativos</p><span class="icone">×</span></div><h3>{{ alunos.inativos }}</h3><small>Acesso inativado</small></div>
+    <div class="card"><div class="card-topo"><p>Presenças no período</p><span class="icone">♙</span></div><h3>{{ frequencia.total }}</h3><small>{{ inicio|date:"d/m" }} a {{ fim|date:"d/m/Y" }}</small></div>
+    <div class="card"><div class="card-topo"><p>Matrículas a vencer</p><span class="icone">!</span></div><h3>{{ a_vencer|length }}</h3><small>Em até {{ dias }} dias</small></div>
+</section>
+
+<div class="grade-paineis">
+    <section class="painel">
+        <h3>Matrículas a vencer em {{ dias }} dias</h3>
+        {% if a_vencer %}
+        <div class="tabela-wrap"><table class="tabela" style="min-width:0">
+            <thead><tr><th>Aluno</th><th>Plano</th><th>Vencimento</th></tr></thead>
+            <tbody>{% for m in a_vencer %}
+                <tr><td>{{ m.aluno }}</td><td>{{ m.plano.nome }}</td><td>{{ m.data_vencimento|date:"d/m/Y" }}<small>{{ m.dias_restantes|dias_texto }}</small></td></tr>
+            {% endfor %}</tbody>
+        </table></div>
+        {% else %}{% include 'painel/_vazio.html' with texto='Nenhuma matrícula vence neste prazo.' %}{% endif %}
+    </section>
+
+    <section class="painel">
+        <h3>Alunos por treinador</h3>
+        <div class="tabela-wrap"><table class="tabela" style="min-width:0">
+            <thead><tr><th>Treinador</th><th>Alunos ativos</th></tr></thead>
+            <tbody>
+            {% for t in treinadores %}
+                <tr><td>{{ t }}{% if not t.usuario.is_active %} <span class="badge badge-inativo">Inativo</span>{% endif %}</td><td>{{ t.total }}</td></tr>
+            {% empty %}
+                <tr><td colspan="2">Nenhum treinador cadastrado.</td></tr>
+            {% endfor %}
+                <tr><td><em>Sem treinador</em></td><td>{{ sem_treinador }}</td></tr>
+            </tbody>
+        </table></div>
+    </section>
+
+    <section class="painel">
+        <h3>Frequência geral ({{ inicio|date:"d/m" }} a {{ fim|date:"d/m/Y" }})</h3>
+        <dl class="detalhes" style="margin-bottom:16px">
+            <div><dt>Presenças</dt><dd>{{ frequencia.total }}</dd></div>
+            <div><dt>Alunos que treinaram</dt><dd>{{ frequencia.alunos_distintos }}</dd></div>
+            <div><dt>Média por dia</dt><dd>{{ frequencia.media_por_dia }}</dd></div>
+        </dl>
+        {% if frequencia.ranking %}
+        <div class="tabela-wrap"><table class="tabela" style="min-width:0">
+            <thead><tr><th>Aluno</th><th>Presenças</th><th>Última</th></tr></thead>
+            <tbody>{% for r in frequencia.ranking %}
+                <tr><td>{{ r.aluno__usuario__first_name }} {{ r.aluno__usuario__last_name }}</td><td>{{ r.total }}</td><td>{{ r.ultima|date:"d/m/Y" }}</td></tr>
+            {% endfor %}</tbody>
+        </table></div>
+        {% else %}{% include 'painel/_vazio.html' with texto='Nenhuma presença registrada no período.' %}{% endif %}
+    </section>
+
+    <section class="painel">
+        <h3>Presenças por dia</h3>
+        {% if frequencia.por_dia %}
+        <ul class="lista-itens">
+            {% for d in frequencia.por_dia %}
+            <li><span style="flex:1">{{ d.data|date:"d/m/Y (D)" }}<div class="barra"><span style="width: {% widthratio d.total frequencia.maximo_dia 100 %}%"></span></div></span><strong>{{ d.total }}</strong></li>
+            {% endfor %}
+        </ul>
+        {% else %}{% include 'painel/_vazio.html' with texto='Sem presenças no período.' %}{% endif %}
+    </section>
+</div>
+{% endblock %}

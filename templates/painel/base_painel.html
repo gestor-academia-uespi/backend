@@ -1,0 +1,71 @@
+{% load static painel_tags %}<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Impulse Fit | {% block titulo %}Painel{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'dashboard/css/style.css' %}?v=5">
+    <link rel="stylesheet" href="{% static 'dashboard/css/componentes.css' %}?v=1">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<div class="container">
+
+    <aside class="sidebar">
+        <div class="logo">IMPULSE <span>FIT</span></div>
+
+        <p class="menu-titulo">MENU PRINCIPAL</p>
+
+        <nav aria-label="Menu principal">
+            {% if user.perfil == 'ADMIN' %}
+                {% include 'painel/_menu_admin.html' %}
+            {% elif user.perfil == 'TREINADOR' %}
+                {% include 'painel/_menu_treinador.html' %}
+            {% elif user.perfil == 'ALUNO' %}
+                {% include 'painel/_menu_aluno.html' %}
+            {% endif %}
+        </nav>
+
+        <div class="sidebar-footer">
+            <span class="status"></span>
+            Sistema Impulse Fit
+            <small>Gestão de academia</small>
+            <form method="post" action="{% url 'accounts:sair' %}" class="form-sair">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-secundario btn-pequeno">Sair</button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="conteudo">
+
+        <header class="topbar">
+            <div>
+                <h2>{% block topo_titulo %}{% endblock %}</h2>
+                <p>{% block topo_subtitulo %}{% endblock %}</p>
+            </div>
+
+            <div class="usuario">
+                <div class="avatar">{{ user|inicial }}</div>
+                <div>
+                    <strong>{{ user|nome_exibicao }}</strong>
+                    <small>{{ user.get_perfil_display }}</small>
+                </div>
+            </div>
+        </header>
+
+        {% include '_mensagens.html' %}
+
+        {% block corpo %}{% endblock %}
+
+        <footer class="rodape">
+            Impulse Fit © 2026 — Sistema de Gestão de Academia
+        </footer>
+
+    </main>
+</div>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

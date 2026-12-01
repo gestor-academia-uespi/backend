@@ -1,0 +1,68 @@
+{% extends 'painel/base_painel.html' %}
+{% load painel_tags %}
+
+{% block titulo %}Avisos{% endblock %}
+{% block topo_titulo %}Avisos{% endblock %}
+{% block topo_subtitulo %}O que precisa de atenção hoje{% endblock %}
+
+{% block corpo %}
+<div class="grade-paineis">
+    <section class="painel">
+        <h3>Matrículas vencidas ({{ matriculas_vencidas|length }})</h3>
+        {% if matriculas_vencidas %}
+        <ul class="lista-itens">
+            {% for m in matriculas_vencidas %}
+            <li>
+                <span><a href="{% url 'dashboard:aluno_detalhe' m.aluno.pk %}">{{ m.aluno }}</a><br><span class="detalhe">{{ m.plano.nome }}, venceu em {{ m.data_vencimento|date:"d/m/Y" }}</span></span>
+                <a class="btn btn-primario btn-pequeno" href="{% url 'dashboard:matricula_renovar' m.pk %}">Renovar</a>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}{% include 'painel/_vazio.html' with texto='Nenhuma matrícula vencida.' %}{% endif %}
+    </section>
+
+    <section class="painel">
+        <h3>Matrículas a vencer em {{ dias_aviso }} dias ({{ matriculas_a_vencer|length }})</h3>
+        {% if matriculas_a_vencer %}
+        <ul class="lista-itens">
+            {% for m in matriculas_a_vencer %}
+            <li>
+                <span><a href="{% url 'dashboard:aluno_detalhe' m.aluno.pk %}">{{ m.aluno }}</a><br><span class="detalhe">{{ m.plano.nome }}, vence {{ m.dias_restantes|dias_texto }} ({{ m.data_vencimento|date:"d/m/Y" }})</span></span>
+                <a class="btn btn-secundario btn-pequeno" href="{% url 'dashboard:matricula_renovar' m.pk %}">Renovar</a>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}{% include 'painel/_vazio.html' with texto='Nenhuma matrícula vencendo em breve.' %}{% endif %}
+    </section>
+
+    <section class="painel">
+        <h3>Alunos sem treinador ({{ sem_treinador|length }})</h3>
+        {% if sem_treinador %}
+        <ul class="lista-itens">
+            {% for aluno in sem_treinador %}
+            <li>
+                <span><a href="{% url 'dashboard:aluno_detalhe' aluno.pk %}">{{ aluno }}</a></span>
+                <a class="btn btn-secundario btn-pequeno" href="{% url 'dashboard:aluno_vinculo' aluno.pk %}">Vincular</a>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}{% include 'painel/_vazio.html' with texto='Todos os alunos têm treinador.' %}{% endif %}
+    </section>
+
+    <section class="painel">
+        <h3>Fichas de treino ({{ fichas_vencidas|length }} vencida{{ fichas_vencidas|length|pluralize }}, {{ fichas_a_vencer|length }} a vencer)</h3>
+        {% if fichas_vencidas or fichas_a_vencer %}
+        <ul class="lista-itens">
+            {% for f in fichas_vencidas %}
+            <li><span>{{ f.aluno }}<br><span class="detalhe">Treinador: {{ f.aluno.treinador|default:"sem treinador" }}</span></span>
+                <span class="badge badge-vencida">Vencida {{ f.dias_para_vencer|dias_texto }}</span></li>
+            {% endfor %}
+            {% for f in fichas_a_vencer %}
+            <li><span>{{ f.aluno }}<br><span class="detalhe">Treinador: {{ f.aluno.treinador|default:"sem treinador" }}</span></span>
+                <span class="badge badge-trancada">Vence {{ f.dias_para_vencer|dias_texto }}</span></li>
+            {% endfor %}
+        </ul>
+        {% else %}{% include 'painel/_vazio.html' with texto='Nenhuma ficha vencida ou vencendo.' %}{% endif %}
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'painel/base_painel.html' %}
+{% load painel_tags %}
+
+{% block titulo %}Vínculos{% endblock %}
+{% block topo_titulo %}Vínculos{% endblock %}
+{% block topo_subtitulo %}Treinador responsável por cada aluno{% endblock %}
+
+{% block corpo %}
+<div class="pagina-titulo">
+    <div><h2>Alunos e treinadores</h2><p>Vincule, troque ou remova o treinador. Tudo fica no histórico.</p></div>
+</div>
+
+<section class="painel">
+    <form method="get" class="filtros" role="search">
+        <div class="campo">
+            <label for="q">Pesquisar aluno</label>
+            <input type="search" id="q" name="q" value="{{ q }}" placeholder="Nome do aluno...">
+        </div>
+        <div class="campo">
+            <label for="treinador">Treinador</label>
+            <select id="treinador" name="treinador">
+                <option value="">Todos</option>
+                <option value="sem" {% if filtro == 'sem' %}selected{% endif %}>Sem treinador</option>
+                {% for t in treinadores %}
+                <option value="{{ t.pk }}" {% if filtro == t.pk|stringformat:"s" %}selected{% endif %}>{{ t }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-secundario">Filtrar</button>
+        {% if q or filtro %}<a class="btn btn-secundario" href="{% url 'dashboard:vinculos' %}">Limpar</a>{% endif %}
+    </form>
+
+    {% if alunos %}
+    <div class="tabela-wrap">
+        <table class="tabela">
+            <thead><tr><th>Aluno</th><th>Treinador atual</th><th>Ação</th></tr></thead>
+            <tbody>
+            {% for aluno in alunos %}
+                <tr>
+                    <td><a href="{% url 'dashboard:aluno_detalhe' aluno.pk %}">{{ aluno.usuario|nome_exibicao }}</a></td>
+                    <td>{% if aluno.treinador %}{{ aluno.treinador }}{% else %}<span class="badge badge-trancada">Sem treinador</span>{% endif %}</td>
+                    <td class="acoes-celula"><a class="btn btn-secundario btn-pequeno" href="{% url 'dashboard:aluno_vinculo' aluno.pk %}">{% if aluno.treinador %}Alterar{% else %}Vincular{% endif %} / histórico</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        {% include 'painel/_vazio.html' with texto='Nenhum aluno encontrado.' %}
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'painel/base_painel.html' %}
+{% load painel_tags %}
+{% block titulo %}Dashboard{% endblock %}
+{% block topo_titulo %}Dashboard{% endblock %}
+{% block topo_subtitulo %}Resumo dos seus alunos{% endblock %}
+{% block corpo %}
+<section class="boas-vindas"><div><span class="subtitulo">ÁREA DO TREINADOR</span>
+    <h1>Olá, <span>{{ user.first_name|default:user.email }}!</span></h1><p>Veja o que precisa da sua atenção hoje.</p></div></section>
+<section class="cards">
+    <div class="card"><div class="card-topo"><p>Meus alunos</p><span class="icone">♙</span></div><h3>{{ total_alunos }}</h3><small>Alunos vinculados</small></div>
+    <div class="card"><div class="card-topo"><p>Presenças hoje</p><span class="icone">✓</span></div><h3>{{ presencas_hoje }}</h3><small><a href="{% url 'frequencia:registrar' %}">Registrar presença</a></small></div>
+    <div class="card"><div class="card-topo"><p>Fichas a vencer</p><span class="icone">!</span></div><h3>{{ a_vencer|length }}</h3><small>Em até {{ dias_aviso }} dias</small></div>
+    <div class="card"><div class="card-topo"><p>Fichas vencidas</p><span class="icone">×</span></div><h3>{{ vencidas|length }}</h3><small>{{ sem_ficha|length }} aluno{{ sem_ficha|length|pluralize }} sem ficha</small></div>
+</section>
+<div class="grade-paineis">
+    <section class="painel"><h3>Fichas vencidas e a vencer</h3>
+    {% if vencidas or a_vencer %}<ul class="lista-itens">
+        {% for f in vencidas %}<li><a href="{% url 'treinos:detalhe' f.pk %}">{{ f.aluno }}</a><span class="badge badge-vencida">Vencida {{ f.dias_para_vencer|dias_texto }}</span></li>{% endfor %}
+        {% for f in a_vencer %}<li><a href="{% url 'treinos:detalhe' f.pk %}">{{ f.aluno }}</a><span class="badge badge-trancada">Vence {{ f.dias_para_vencer|dias_texto }}</span></li>{% endfor %}
+    </ul>{% else %}{% include 'painel/_vazio.html' with texto='Nenhuma ficha vencida ou vencendo.' %}{% endif %}</section>
+    <section class="painel"><h3>Alunos sem ficha</h3>
+    {% if sem_ficha %}<ul class="lista-itens">{% for a in sem_ficha %}
+        <li><a href="{% url 'area_treinador:aluno_detalhe' a.pk %}">{{ a }}</a><a class="btn btn-primario btn-pequeno" href="{% url 'treinos:nova' a.pk %}">Criar ficha</a></li>{% endfor %}</ul>
+    {% else %}{% include 'painel/_vazio.html' with texto='Todos os alunos têm ficha.' %}{% endif %}</section>
+</div>
+{% endblock %}
