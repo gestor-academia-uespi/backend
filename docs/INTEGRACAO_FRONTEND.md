@@ -46,7 +46,7 @@ Criado: o app `dashboard/` (apenas `urls.py` e `views.py`, mais `apps.py` e `tes
 | `/painel/treinos/` | `dashboard:treinos` | `treinos.html` | fichas de todos os alunos (consulta, com filtros) |
 | `/painel/financeiro/` | `dashboard:financeiro` | `financeiro.html` | valores contratados nos planos das matrículas (o sistema não registra pagamentos) |
 | `/painel/configuracoes/` | `dashboard:configuracoes` | `configuracoes.html` | planos, catálogo de exercícios e parâmetros, com atalhos para o Django Admin |
-| `/painel/produtos/` | `dashboard:produtos` | `pagina.html` | informativo (sem requisitos nem model) |
+| ~~`/painel/produtos/`~~ | ~~`dashboard:produtos`~~ | — | aba removida da interface |
 | `/painel/relatorios/` | `dashboard:relatorios` | `relatorios.html` | relatórios com dados reais |
 
 Todas exigem perfil **Administrador**, verificado no servidor (`@somente_administrador`). Anônimo vai

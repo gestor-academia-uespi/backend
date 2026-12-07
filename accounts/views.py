@@ -8,11 +8,6 @@ from .acesso import destino_apos_login, url_inicial
 from .forms import LoginForm
 
 
-def home(request):
-    """Página inicial pública: apresenta o sistema. Não exige login."""
-    return render(request, 'home.html')
-
-
 @require_http_methods(['GET', 'POST'])
 def entrar(request):
     """Login por e-mail e senha. Quem já está logado vai direto para o seu painel."""
@@ -41,3 +36,9 @@ def sair(request):
 def inicio(request):
     """Leva o usuário logado para o painel do seu perfil."""
     return redirect(url_inicial(request.user))
+
+
+def home(request):
+    """Rota '/': abre direto o login. Quem já está logado vai para o painel do seu perfil
+    (o redirecionamento é feito pela própria view entrar, sem duplicar código)."""
+    return entrar(request)

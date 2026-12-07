@@ -117,3 +117,37 @@ class SenhaTests(TestCase):
         r = self.client.post(reverse('accounts:senha_alterar'), {
             'old_password': SENHA, 'new_password1': 'OutraSenha#2026y', 'new_password2': 'OutraSenha#2026y'})
         self.assertRedirects(r, reverse('accounts:senha_alterar_concluido'))
+
+
+class RaizTests(TestCase):
+    """A rota '/' abre o login; quem já está logado vai para o painel do seu perfil."""
+
+    def test_login_pela_raiz_e_redirecionamento_por_perfil(self):
+        casos = [(criar_admin(), '/painel/'), (criar_treinador().usuario, '/treinador/'), (criar_aluno().usuario, '/aluno/')]
+        for usuario, destino in casos:
+            with self.subTest(perfil=usuario.perfil):
+                self.client.logout()
+                r = self.client.post('/', {'email': usuario.email, 'senha': SENHA})
+                self.assertRedirects(r, destino, fetch_redirect_response=False)
+
+    def test_raiz_com_credencial_errada_mostra_erro(self):
+        r = self.client.post('/', {'email': 'x@x.com', 'senha': 'errada'})
+        self.assertContains(r, 'E-mail ou senha incorretos')
+
+    def test_autenticado_na_raiz_vai_para_o_painel(self):
+        for usuario, destino in [(criar_admin(), '/painel/'), (criar_treinador().usuario, '/treinador/'), (criar_aluno().usuario, '/aluno/')]:
+            self.client.force_login(usuario)
+            self.assertRedirects(self.client.get('/'), destino, fetch_redirect_response=False)
+
+    def test_logout_volta_para_o_login_e_raiz_continua_login(self):
+        aluno = criar_aluno()
+        self.client.force_login(aluno.usuario)
+        self.assertRedirects(self.client.post('/sair/'), '/entrar/', fetch_redirect_response=False)
+        self.assertTemplateUsed(self.client.get('/'), 'accounts/entrar.html')
+
+    def test_entrar_continua_funcionando(self):
+        self.assertTemplateUsed(self.client.get('/entrar/'), 'accounts/entrar.html')
+
+    def test_permissoes_continuam(self):
+        self.client.force_login(criar_aluno().usuario)
+        self.assertEqual(self.client.get('/painel/').status_code, 403)

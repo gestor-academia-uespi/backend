@@ -52,12 +52,11 @@ def criar_usuario(email, perfil, **extra):
 class PaginasBaseTests(TestCase):
     """Página inicial, arquivos estáticos e página 404 do projeto."""
 
-    def test_home_abre_sem_login(self):
+    def test_raiz_abre_direto_o_login(self):
         resposta = self.client.get('/')
         self.assertEqual(resposta.status_code, 200)
-        self.assertTemplateUsed(resposta, 'home.html')
-        self.assertTemplateUsed(resposta, 'base.html')
-        self.assertContains(resposta, 'Gestão de Academia')
+        self.assertTemplateUsed(resposta, 'accounts/entrar.html')
+        self.assertContains(resposta, 'Entrar no sistema')
 
     def test_css_global_e_encontrado(self):
         # Garante que STATICFILES_DIRS aponta para a pasta static/ do projeto.

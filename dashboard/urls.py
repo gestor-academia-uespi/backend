@@ -44,6 +44,5 @@ urlpatterns = [
     # Módulos sem requisitos nem models: páginas informativas
     path('financeiro/', views.financeiro, name='financeiro'),
     path('treinos/', views.treinos, name='treinos'),
-    path('produtos/', views.produtos, name='produtos'),
     path('configuracoes/', views.configuracoes, name='configuracoes'),
 ]

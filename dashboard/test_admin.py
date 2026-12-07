@@ -270,10 +270,11 @@ class PainelDadosReaisTests(BaseAdmin):
         r = self.client.get(reverse('dashboard:relatorios'), {'inicio': '2026-12-10', 'fim': '2026-12-01'})
         self.assertContains(r, 'Confira os filtros')
 
-    def test_modulo_sem_backend_nao_inventa_numeros(self):
-        # Produtos não tem models nem requisitos: continua informativo, sem números.
-        r = self.client.get(reverse('dashboard:produtos'))
-        self.assertContains(r, 'não faz parte dos requisitos'); self.assertNotContains(r, 'R$ ')
+    def test_aba_produtos_foi_removida(self):
+        self.assertEqual(self.client.get('/painel/produtos/').status_code, 404)
+        for nome in ('inicio', 'alunos', 'financeiro', 'treinos', 'configuracoes'):
+            r = self.client.get(reverse(f'dashboard:{nome}'))
+            self.assertNotContains(r, 'Produtos'); self.assertNotContains(r, 'produtos/')
 
     def test_telas_novas_abrem_e_menu_sem_links_quebrados(self):
         a = criar_aluno(); t = criar_treinador(); m = dar_matricula_vigente(a, self.plano)

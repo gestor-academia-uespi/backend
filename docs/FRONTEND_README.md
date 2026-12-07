@@ -53,7 +53,6 @@ frontend/
 - Matrículas
 - Financeiro
 - Treinos
-- Produtos
 - Relatórios
 - Configurações
 

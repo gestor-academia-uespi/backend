@@ -487,12 +487,6 @@ def treinos(request):
 
 
 @somente_administrador
-def produtos(request):
-    return _pagina_em_preparo(request, 'Produtos', (
-        'O controle de produtos e estoque não faz parte dos requisitos desta versão e não possui dados no sistema.'))
-
-
-@somente_administrador
 def configuracoes(request):
     """Resumo do que o administrador mantém (planos e catálogo), com atalhos para o Django Admin."""
     return render(request, 'dashboard/configuracoes.html', resumos.resumo_configuracoes())
