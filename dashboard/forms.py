@@ -1,5 +1,5 @@
 """Formulários do painel do administrador. Toda validação é feita no servidor."""
-
+from treinos.models import Exercicio, GrupoMuscular
 from django import forms
 from django.contrib.auth import password_validation
 from django.core.exceptions import ValidationError
@@ -256,3 +256,89 @@ class FiltroRelatorioForm(forms.Form):
         if inicio and fim and inicio > fim:
             raise ValidationError('A data inicial não pode ser depois da data final.')
         return dados
+
+
+class PlanoForm(forms.ModelForm):
+    """Cadastro e edição de planos pelo administrador (RF16)."""
+
+    class Meta:
+        model = Plano
+        fields = ['nome', 'duracao_meses', 'valor', 'ativo']
+        widgets = {
+            'nome': forms.TextInput(attrs={
+                'placeholder': 'Ex.: Plano Mensal'
+            }),
+            'duracao_meses': forms.NumberInput(attrs={
+                'min': 1
+            }),
+            'valor': forms.NumberInput(attrs={
+                'min': '0.01',
+                'step': '0.01'
+            }),
+        }
+
+    def clean_duracao_meses(self):
+        duracao = self.cleaned_data['duracao_meses']
+        if duracao < 1:
+            raise ValidationError(
+                'A duração deve ser de pelo menos um mês.'
+            )
+        return duracao
+
+    def clean_valor(self):
+        valor = self.cleaned_data['valor']
+        if valor <= 0:
+            raise ValidationError(
+                'O valor do plano deve ser maior que zero.'
+            )
+        return valor
+
+
+class ExercicioForm(forms.ModelForm):
+    """Cadastro e edição de exercícios pelo administrador (RF19)."""
+
+    class Meta:
+        model = Exercicio
+        fields = [
+            'nome',
+            'grupo_muscular',
+            'forma_execucao',
+            'link_midia',
+            'ativo',
+        ]
+        widgets = {
+            'nome': forms.TextInput(attrs={
+                'placeholder': 'Ex.: Supino reto'
+            }),
+            'forma_execucao': forms.Textarea(attrs={
+                'rows': 4,
+                'placeholder': 'Descreva como o exercício deve ser executado.'
+            }),
+            'link_midia': forms.URLInput(attrs={
+                'placeholder': 'https://...'
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['grupo_muscular'].queryset = (
+            GrupoMuscular.objects.all().order_by('nome')
+        )
+        self.fields['grupo_muscular'].empty_label = (
+            'Selecione um grupo muscular'
+        )
+
+    def clean_nome(self):
+        nome = ' '.join(self.cleaned_data['nome'].split())
+
+        consulta = Exercicio.objects.filter(nome__iexact=nome)
+
+        if self.instance.pk:
+            consulta = consulta.exclude(pk=self.instance.pk)
+
+        if consulta.exists():
+            raise ValidationError(
+                'Já existe um exercício com esse nome.'
+            )
+
+        return nome
