@@ -1,0 +1,103 @@
+```django
+{% extends 'painel/base_painel.html' %}
+
+{% block titulo %}Planos{% endblock %}
+{% block topo_titulo %}Planos{% endblock %}
+{% block topo_subtitulo %}Gerenciamento dos planos da academia{% endblock %}
+
+{% block corpo %}
+<div class="pagina-titulo">
+    <div>
+        <h2>Lista de planos</h2>
+        <p>{{ planos|length }} plano{{ planos|length|pluralize }} encontrado{{ planos|length|pluralize }}.</p>
+    </div>
+    <a class="btn btn-primario" href="{% url 'dashboard:plano_novo' %}">+ Novo plano</a>
+</div>
+
+<section class="painel">
+    <div class="resumo-cards">
+        <div class="card-resumo">
+            <span>Total de planos</span>
+            <strong>{{ total_planos }}</strong>
+        </div>
+        <div class="card-resumo">
+            <span>Ativos</span>
+            <strong>{{ total_ativos }}</strong>
+        </div>
+        <div class="card-resumo">
+            <span>Inativos</span>
+            <strong>{{ total_inativos }}</strong>
+        </div>
+    </div>
+
+    <form method="get" class="filtros" role="search">
+        <div class="campo">
+            <label for="q">Pesquisar pelo nome</label>
+            <input type="search" id="q" name="q" value="{{ q }}" placeholder="Digite o nome do plano...">
+        </div>
+
+        <div class="campo pequeno">
+            <label for="status">Situação</label>
+            <select id="status" name="status">
+                <option value="todos" {% if status == 'todos' %}selected{% endif %}>Todos</option>
+                <option value="ativos" {% if status == 'ativos' %}selected{% endif %}>Ativos</option>
+                <option value="inativos" {% if status == 'inativos' %}selected{% endif %}>Inativos</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-secundario">Filtrar</button>
+        {% if q or status != 'todos' %}
+            <a class="btn btn-secundario" href="{% url 'dashboard:planos' %}">Limpar</a>
+        {% endif %}
+    </form>
+
+    {% if planos %}
+    <div class="tabela-wrap">
+        <table class="tabela">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Duração</th>
+                    <th>Valor</th>
+                    <th>Situação</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for plano in planos %}
+                <tr class="{% if not plano.ativo %}inativo{% endif %}">
+                    <td>{{ plano.nome }}</td>
+                    <td>{{ plano.duracao_meses }} mês{{ plano.duracao_meses|pluralize }}</td>
+                    <td>R$ {{ plano.valor|floatformat:2 }}</td>
+                    <td>
+                        {% if plano.ativo %}
+                            <span class="badge badge-ativa">Ativo</span>
+                        {% else %}
+                            <span class="badge badge-inativo">Inativo</span>
+                        {% endif %}
+                    </td>
+                    <td class="acoes-celula">
+                        <a class="btn btn-secundario btn-pequeno" href="{% url 'dashboard:plano_editar' plano.pk %}">Editar</a>
+
+                        {% if plano.ativo %}
+                            <a class="btn btn-perigo btn-pequeno" href="{% url 'dashboard:plano_inativar' plano.pk %}">Inativar</a>
+                        {% else %}
+                            <a class="btn btn-primario btn-pequeno" href="{% url 'dashboard:plano_reativar' plano.pk %}">Ativar</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        {% if q or status != 'todos' %}
+            {% include 'painel/_vazio.html' with texto='Nenhum plano encontrado com estes filtros.' %}
+        {% else %}
+            {% url 'dashboard:plano_novo' as novo_url %}
+            {% include 'painel/_vazio.html' with texto='Nenhum plano cadastrado ainda.' link=novo_url link_texto='Cadastrar o primeiro plano' %}
+        {% endif %}
+    {% endif %}
+</section>
+{% endblock %}
+```

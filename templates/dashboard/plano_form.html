@@ -1,0 +1,34 @@
+```django
+{% extends 'painel/base_painel.html' %}
+
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block topo_titulo %}{{ titulo }}{% endblock %}
+{% block topo_subtitulo %}
+    {% if plano %}Edite as informações do plano{% else %}Preencha os dados para cadastrar um novo plano{% endif %}
+{% endblock %}
+
+{% block corpo %}
+<section class="painel painel-form" style="margin-top:24px">
+    <form method="post" novalidate class="formulario">
+        {% csrf_token %}
+        {% include 'painel/_erros_form.html' %}
+
+        <div class="grade-form">
+            {% include 'painel/_campo.html' with campo=form.nome %}
+            {% include 'painel/_campo.html' with campo=form.duracao_meses %}
+            {% include 'painel/_campo.html' with campo=form.valor %}
+            <div class="largo">
+                {% include 'painel/_campo.html' with campo=form.ativo %}
+            </div>
+        </div>
+
+        <div class="acoes-form">
+            <button type="submit" class="btn btn-primario">
+                {% if plano %}Salvar alterações{% else %}Cadastrar plano{% endif %}
+            </button>
+            <a class="btn btn-secundario" href="{% url 'dashboard:planos' %}">Cancelar</a>
+        </div>
+    </form>
+</section>
+{% endblock %}
+```

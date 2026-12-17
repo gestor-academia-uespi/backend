@@ -28,7 +28,8 @@ from . import relatorios as consultas_relatorio
 from . import resumos
 from .atividades import atividades_recentes
 from .forms import (
-    AlunoForm, FiltroRelatorioForm, MatriculaForm, RenovacaoForm, TreinadorForm, VinculoForm,
+    AlunoForm, FiltroRelatorioForm, MatriculaForm, PlanoForm,
+    RenovacaoForm, TreinadorForm, VinculoForm,
 )
 
 somente_administrador = perfil_required(Usuario.Perfil.ADMIN)
@@ -490,3 +491,98 @@ def treinos(request):
 def configuracoes(request):
     """Resumo do que o administrador mantém (planos e catálogo), com atalhos para o Django Admin."""
     return render(request, 'dashboard/configuracoes.html', resumos.resumo_configuracoes())
+
+# ============================================================ planos (RF16)
+
+@somente_administrador
+def planos(request):
+    """Lista os planos cadastrados, permitindo filtrar por nome e situação."""
+    consulta = request.GET.get('q', '').strip()
+    situacao = request.GET.get('status', 'todos')
+
+    lista = Plano.objects.all().order_by('nome')
+
+    if consulta:
+        lista = lista.filter(nome__icontains=consulta)
+
+    if situacao == 'ativos':
+        lista = lista.filter(ativo=True)
+    elif situacao == 'inativos':
+        lista = lista.filter(ativo=False)
+
+    return render(request, 'dashboard/planos.html', {
+        'planos': lista,
+        'q': consulta,
+        'status': situacao,
+        'total_planos': Plano.objects.count(),
+        'total_ativos': Plano.objects.filter(ativo=True).count(),
+        'total_inativos': Plano.objects.filter(ativo=False).count(),
+    })
+
+
+@somente_administrador
+@require_http_methods(['GET', 'POST'])
+def plano_novo(request):
+    """Cadastra um novo plano."""
+    form = PlanoForm(request.POST or None)
+
+    if request.method == 'POST' and form.is_valid():
+        plano = form.save()
+        messages.success(request, f'Plano "{plano.nome}" cadastrado com sucesso.')
+        return redirect('dashboard:planos')
+
+    return render(request, 'dashboard/plano_form.html', {
+        'form': form,
+        'titulo': 'Cadastrar plano',
+    })
+
+
+@somente_administrador
+@require_http_methods(['GET', 'POST'])
+def plano_editar(request, pk):
+    """Edita os dados de um plano existente."""
+    plano = get_object_or_404(Plano, pk=pk)
+    form = PlanoForm(request.POST or None, instance=plano)
+
+    if request.method == 'POST' and form.is_valid():
+        plano = form.save()
+        messages.success(request, f'Plano "{plano.nome}" atualizado com sucesso.')
+        return redirect('dashboard:planos')
+
+    return render(request, 'dashboard/plano_form.html', {
+        'form': form,
+        'plano': plano,
+        'titulo': 'Editar plano',
+    })
+
+
+@somente_administrador
+@require_http_methods(['GET', 'POST'])
+def plano_status(request, pk, ativo):
+    """Ativa ou inativa um plano sem apagar seu histórico."""
+    plano = get_object_or_404(Plano, pk=pk)
+
+    if request.method == 'POST':
+        if plano.ativo == ativo:
+            messages.info(request, 'O plano já estava nesta situação.')
+        else:
+            plano.ativo = ativo
+            plano.save(update_fields=['ativo'])
+            situacao = 'ativado' if ativo else 'inativado'
+            messages.success(request, f'Plano "{plano.nome}" {situacao} com sucesso.')
+
+        return redirect('dashboard:planos')
+
+    return render(request, 'painel/confirmar.html', {
+        'titulo': 'Ativar plano' if ativo else 'Inativar plano',
+        'pergunta': f'{"Ativar" if ativo else "Inativar"} o plano "{plano.nome}"?',
+        'detalhes': (
+            'O plano ficará disponível para novas matrículas.'
+            if ativo else
+            'O plano deixará de aparecer como opção para novas matrículas. '
+            'As matrículas já existentes serão preservadas.'
+        ),
+        'botao': 'Ativar' if ativo else 'Inativar',
+        'botao_classe': 'btn-primario' if ativo else 'btn-perigo',
+        'voltar': redirect('dashboard:planos').url,
+    })

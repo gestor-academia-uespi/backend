@@ -36,6 +36,13 @@ urlpatterns = [
     path('matriculas/<int:pk>/trancar/', views.matricula_acao, {'acao': 'trancar'}, name='matricula_trancar'),
     path('matriculas/<int:pk>/cancelar/', views.matricula_acao, {'acao': 'cancelar'}, name='matricula_cancelar'),
     path('matriculas/<int:pk>/reativar/', views.matricula_acao, {'acao': 'reativar'}, name='matricula_reativar'),
+    
+        # Planos (RF16)
+    path('planos/', views.planos, name='planos'),
+    path('planos/novo/', views.plano_novo, name='plano_novo'),
+    path('planos/<int:pk>/editar/', views.plano_editar, name='plano_editar'),
+    path('planos/<int:pk>/inativar/', views.plano_status, {'ativo': False}, name='plano_inativar'),
+    path('planos/<int:pk>/reativar/', views.plano_status, {'ativo': True}, name='plano_reativar'),
 
     # Frequência (RF20)
     path('frequencia/', presenca.registrar_frequencia, name='frequencia'),
