@@ -13,6 +13,8 @@ ROTAS = {
     'inicio': 'dashboard/index.html',
     'alunos': 'dashboard/alunos.html',
     'matriculas': 'dashboard/matriculas.html',
+    'planos': 'dashboard/planos.html',
+    'exercicios': 'dashboard/exercicios.html',
     'financeiro': 'dashboard/financeiro.html',
     'treinos': 'dashboard/treinos.html',
     'relatorios': 'dashboard/pagina.html',

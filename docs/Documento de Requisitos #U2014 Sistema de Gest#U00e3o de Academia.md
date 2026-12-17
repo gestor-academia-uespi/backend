@@ -65,10 +65,10 @@ O sistema tem três perfis. Cada usuário tem exatamente um perfil e vê apenas 
 | RF13 | Treinador | Receber lista de fichas que vencem nos próximos 7 dias | RN07 |
 | RF14 | Administrador | Cadastrar, editar e inativar alunos | — |
 | RF15 | Administrador | Cadastrar, editar e inativar treinadores | — |
-| RF16 | Administrador | Cadastrar planos (nome, duração, valor) | — |
+| RF16 | Administrador | Gerenciar planos: cadastrar, editar, consultar, filtrar e ativar ou inativar planos (nome, duração e valor) | — |
 | RF17 | Administrador | Criar, renovar, trancar e cancelar matrículas | RN01, RN02 |
 | RF18 | Administrador | Vincular ou trocar o treinador de um aluno | RN03 |
-| RF19 | Administrador | Manter o catálogo de exercícios: nome, grupo muscular, forma de execução e link de vídeo ou imagem | RN09, RN10 |
+| RF19 | Administrador | Gerenciar o catálogo de exercícios: cadastrar, editar, consultar, filtrar e ativar ou inativar exercícios, com nome, grupo muscular, forma de execução e link de mídia | RN09, RN10 |
 | RF20 | Administrador | Registrar presença de qualquer aluno | RN05 |
 | RF21 | Administrador | Ver relatórios: alunos ativos e inativos, matrículas a vencer, frequência geral e alunos por treinador | — |
 
@@ -116,6 +116,32 @@ Como **treinador**, quero registrar a presença dos meus alunos para acompanhar 
 1. Dada a lista dos meus alunos, quando marco um ou vários e confirmo, então é gravada uma presença com a data e hora atuais e quem registrou.
 2. Dado um aluno que já tem presença no dia, então o sistema não grava outra e avisa.
 3. Dado um aluno com matrícula vencida, então o sistema não permite registrar presença.
+
+
+### HU06 — Gerenciamento de planos (RF16)
+
+Como **administrador**, quero gerenciar os planos da academia para manter atualizadas as opções oferecidas aos alunos.
+
+1. Dado que sou administrador, quando acesso a tela de planos, então consigo consultar os planos cadastrados e visualizar sua situação.
+2. Dado que preciso cadastrar um plano, quando informo nome, duração e valor válidos, então o sistema salva o plano.
+3. Dado um plano cadastrado, quando solicito sua edição, então consigo atualizar seus dados.
+4. Dado que preciso localizar um plano, então posso filtrar a listagem pelo nome e pela situação (ativos ou inativos).
+5. Dado um plano com duração inferior a um mês ou valor menor ou igual a zero, quando tento salvá-lo, então o sistema impede o cadastro e apresenta a validação correspondente.
+6. Dado um plano cadastrado, quando solicito sua inativação ou reativação, então o sistema atualiza sua situação sem excluir o registro.
+7. Dado um usuário que não seja administrador, quando tenta acessar as funcionalidades administrativas de planos, então o acesso é negado.
+
+### HU07 — Gerenciamento do catálogo de exercícios (RF19)
+
+Como **administrador**, quero gerenciar o catálogo de exercícios para disponibilizar opções padronizadas aos treinadores na montagem das fichas.
+
+1. Dado que sou administrador, quando acesso o catálogo, então consigo consultar os exercícios cadastrados e suas situações.
+2. Dado que preciso cadastrar um exercício, quando informo nome, grupo muscular e forma de execução, então o sistema salva o exercício, permitindo também informar um link de mídia.
+3. Dado um exercício cadastrado, quando solicito sua edição, então consigo atualizar suas informações.
+4. Dado que preciso localizar um exercício, então posso filtrar a listagem pelo nome, grupo muscular e situação (ativos ou inativos).
+5. Dado que já existe um exercício com determinado nome, quando tento cadastrar outro com o mesmo nome, desconsiderando diferenças entre letras maiúsculas e minúsculas, então o sistema impede o cadastro duplicado.
+6. Dado um exercício que já foi utilizado em uma ficha, então ele não deve ser excluído; sua disponibilidade deve ser controlada por inativação, preservando o histórico das fichas (RN10).
+7. Dado um exercício cadastrado, quando solicito sua inativação ou reativação, então o sistema atualiza sua situação sem excluir o registro.
+8. Dado um usuário que não seja administrador, quando tenta acessar as funcionalidades administrativas do catálogo, então o acesso é negado.
 
 ## 6. Requisitos não funcionais
 

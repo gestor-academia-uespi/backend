@@ -1,0 +1,109 @@
+﻿{% extends 'painel/base_painel.html' %}
+
+{% block titulo %}Exercícios{% endblock %}
+{% block topo_titulo %}Exercícios{% endblock %}
+{% block topo_subtitulo %}Gerenciamento do catálogo de exercícios{% endblock %}
+
+{% block corpo %}
+<div class="pagina-titulo">
+    <div>
+        <h2>Catálogo de exercícios</h2>
+        <p>{{ exercicios|length }} exercício{{ exercicios|length|pluralize }} encontrado{{ exercicios|length|pluralize }}.</p>
+    </div>
+    <a class="btn btn-primario" href="{% url 'dashboard:exercicio_novo' %}">+ Novo exercício</a>
+</div>
+
+<section class="painel">
+    <div class="resumo-cards">
+        <div class="card-resumo">
+            <span>Total de exercícios</span>
+            <strong>{{ total_exercicios }}</strong>
+        </div>
+        <div class="card-resumo">
+            <span>Ativos</span>
+            <strong>{{ total_ativos }}</strong>
+        </div>
+        <div class="card-resumo">
+            <span>Inativos</span>
+            <strong>{{ total_inativos }}</strong>
+        </div>
+    </div>
+
+    <form method="get" class="filtros" role="search">
+        <div class="campo">
+            <label for="q">Pesquisar pelo nome</label>
+            <input type="search" id="q" name="q" value="{{ q }}" placeholder="Digite o nome do exercício...">
+        </div>
+
+        <div class="campo">
+            <label for="grupo">Grupo muscular</label>
+            <select id="grupo" name="grupo">
+                <option value="">Todos os grupos</option>
+                {% for grupo in grupos %}
+                    <option value="{{ grupo.pk }}" {% if grupo_selecionado == grupo.pk|stringformat:"s" %}selected{% endif %}>{{ grupo.nome }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="campo pequeno">
+            <label for="status">Situação</label>
+            <select id="status" name="status">
+                <option value="todos" {% if status == 'todos' %}selected{% endif %}>Todos</option>
+                <option value="ativos" {% if status == 'ativos' %}selected{% endif %}>Ativos</option>
+                <option value="inativos" {% if status == 'inativos' %}selected{% endif %}>Inativos</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-secundario">Filtrar</button>
+        {% if q or grupo_selecionado or status != 'todos' %}
+            <a class="btn btn-secundario" href="{% url 'dashboard:exercicios' %}">Limpar</a>
+        {% endif %}
+    </form>
+
+    {% if exercicios %}
+    <div class="tabela-wrap">
+        <table class="tabela">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Grupo muscular</th>
+                    <th>Situação</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for exercicio in exercicios %}
+                <tr class="{% if not exercicio.ativo %}inativo{% endif %}">
+                    <td>{{ exercicio.nome }}</td>
+                    <td>{{ exercicio.grupo_muscular.nome }}</td>
+                    <td>
+                        {% if exercicio.ativo %}
+                            <span class="badge badge-ativa">Ativo</span>
+                        {% else %}
+                            <span class="badge badge-inativo">Inativo</span>
+                        {% endif %}
+                    </td>
+                    <td class="acoes-celula">
+                        <a class="btn btn-secundario btn-pequeno" href="{% url 'dashboard:exercicio_editar' exercicio.pk %}">Editar</a>
+
+                        {% if exercicio.ativo %}
+                            <a class="btn btn-perigo btn-pequeno" href="{% url 'dashboard:exercicio_inativar' exercicio.pk %}">Inativar</a>
+                        {% else %}
+                            <a class="btn btn-primario btn-pequeno" href="{% url 'dashboard:exercicio_reativar' exercicio.pk %}">Ativar</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        {% if q or grupo_selecionado or status != 'todos' %}
+            {% include 'painel/_vazio.html' with texto='Nenhum exercício encontrado com estes filtros.' %}
+        {% else %}
+            {% url 'dashboard:exercicio_novo' as novo_url %}
+            {% include 'painel/_vazio.html' with texto='Nenhum exercício cadastrado ainda.' link=novo_url link_texto='Cadastrar o primeiro exercício' %}
+        {% endif %}
+    {% endif %}
+</section>
+{% endblock %}

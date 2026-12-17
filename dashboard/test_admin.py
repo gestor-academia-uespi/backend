@@ -8,7 +8,7 @@ from accounts.fabricas import SENHA, criar_admin, criar_aluno, criar_plano, cria
 from accounts.models import Aluno, HistoricoVinculo, Treinador, Usuario
 from accounts.validators import cpf_valido
 from frequencia.models import Frequencia
-from planos.models import Matricula
+from planos.models import Matricula, Plano
 
 CPF_OK = '529.982.247-25'
 
@@ -291,3 +291,235 @@ class PainelDadosReaisTests(BaseAdmin):
         from django.test import Client
         c = Client(enforce_csrf_checks=True); c.force_login(self.admin)
         self.assertEqual(c.post(reverse('dashboard:aluno_novo'), self.dados_aluno()).status_code, 403)
+
+
+class PlanoAdminTests(BaseAdmin):
+    def test_listagem_e_filtros(self):
+        criar_plano(nome='Trimestral', meses=3, valor='250.00')
+        criar_plano(nome='Anual', meses=12, valor='800.00', ativo=False)
+
+        r = self.client.get(reverse('dashboard:planos'), {'q': 'tri'})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual([p.nome for p in r.context['planos']], ['Trimestral'])
+
+        r = self.client.get(reverse('dashboard:planos'), {'status': 'inativos'})
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(all(not p.ativo for p in r.context['planos']))
+
+    def test_cadastrar_plano(self):
+        dados = {
+            'nome': 'Semestral',
+            'duracao_meses': 6,
+            'valor': '450.00',
+            'ativo': 'on',
+        }
+        r = self.client.post(reverse('dashboard:plano_novo'), dados)
+
+        self.assertRedirects(r, reverse('dashboard:planos'))
+        plano = Plano.objects.get(nome='Semestral')
+        self.assertEqual(plano.duracao_meses, 6)
+        self.assertEqual(plano.valor, 450)
+        self.assertTrue(plano.ativo)
+
+    def test_editar_plano(self):
+        r = self.client.post(
+            reverse('dashboard:plano_editar', args=[self.plano.pk]),
+            {
+                'nome': 'Mensal atualizado',
+                'duracao_meses': 2,
+                'valor': '150.00',
+                'ativo': 'on',
+            },
+        )
+
+        self.assertRedirects(r, reverse('dashboard:planos'))
+        self.plano.refresh_from_db()
+        self.assertEqual(self.plano.nome, 'Mensal atualizado')
+        self.assertEqual(self.plano.duracao_meses, 2)
+        self.assertEqual(self.plano.valor, 150)
+
+    def test_validar_duracao_e_valor(self):
+        r = self.client.post(reverse('dashboard:plano_novo'), {
+            'nome': 'Plano inválido',
+            'duracao_meses': 0,
+            'valor': '0.00',
+            'ativo': 'on',
+        })
+
+        self.assertEqual(r.status_code, 200)
+        self.assertIn('duracao_meses', r.context['form'].errors)
+        self.assertIn('valor', r.context['form'].errors)
+        self.assertFalse(Plano.objects.filter(nome='Plano inválido').exists())
+
+    def test_inativar_e_reativar_plano(self):
+        r = self.client.post(
+            reverse('dashboard:plano_inativar', args=[self.plano.pk])
+        )
+        self.assertRedirects(r, reverse('dashboard:planos'))
+        self.plano.refresh_from_db()
+        self.assertFalse(self.plano.ativo)
+
+        r = self.client.post(
+            reverse('dashboard:plano_reativar', args=[self.plano.pk])
+        )
+        self.assertRedirects(r, reverse('dashboard:planos'))
+        self.plano.refresh_from_db()
+        self.assertTrue(self.plano.ativo)
+
+    def test_aluno_e_treinador_nao_acessam_planos(self):
+        aluno = criar_aluno()
+        treinador = criar_treinador()
+
+        urls = [
+            reverse('dashboard:planos'),
+            reverse('dashboard:plano_novo'),
+            reverse('dashboard:plano_editar', args=[self.plano.pk]),
+            reverse('dashboard:plano_inativar', args=[self.plano.pk]),
+            reverse('dashboard:plano_reativar', args=[self.plano.pk]),
+        ]
+
+        for usuario in (aluno.usuario, treinador.usuario):
+            self.client.force_login(usuario)
+            for url in urls:
+                with self.subTest(perfil=usuario.perfil, url=url):
+                    self.assertEqual(self.client.get(url).status_code, 403)
+
+
+class ExercicioAdminTests(BaseAdmin):
+    def setUp(self):
+        super().setUp()
+        from treinos.models import GrupoMuscular
+        self.grupo, _ = GrupoMuscular.objects.get_or_create(nome='Peito')
+
+    def dados_exercicio(self, **extra):
+        dados = {
+            'nome': 'Supino inclinado',
+            'grupo_muscular': self.grupo.pk,
+            'forma_execucao': 'Executar o movimento com controle.',
+            'link_midia': 'https://exemplo.com/video',
+            'ativo': 'on',
+        }
+        dados.update(extra)
+        return dados
+
+    def test_listagem_e_filtros(self):
+        from accounts.fabricas import criar_exercicio
+
+        exercicio = criar_exercicio(
+            nome='Supino reto', grupo='Peito', ativo=True
+        )
+        criar_exercicio(nome='Agachamento', grupo='Pernas', ativo=False)
+
+        r = self.client.get(reverse('dashboard:exercicios'), {
+            'q': 'supino',
+            'grupo': self.grupo.pk,
+            'status': 'ativos',
+        })
+
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(
+            [e.pk for e in r.context['exercicios']],
+            [exercicio.pk],
+        )
+
+        r = self.client.get(
+            reverse('dashboard:exercicios'),
+            {'status': 'inativos'},
+        )
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(
+            all(not e.ativo for e in r.context['exercicios'])
+        )
+
+    def test_cadastrar_exercicio(self):
+        from treinos.models import Exercicio
+
+        r = self.client.post(
+            reverse('dashboard:exercicio_novo'),
+            self.dados_exercicio(),
+        )
+
+        self.assertRedirects(r, reverse('dashboard:exercicios'))
+        exercicio = Exercicio.objects.get(nome='Supino inclinado')
+        self.assertEqual(exercicio.grupo_muscular, self.grupo)
+        self.assertTrue(exercicio.ativo)
+
+    def test_editar_exercicio(self):
+        from treinos.models import Exercicio
+
+        exercicio = Exercicio.objects.create(
+            nome='Supino reto',
+            grupo_muscular=self.grupo,
+        )
+
+        r = self.client.post(
+            reverse('dashboard:exercicio_editar', args=[exercicio.pk]),
+            self.dados_exercicio(nome='Supino declinado'),
+        )
+
+        self.assertRedirects(r, reverse('dashboard:exercicios'))
+        exercicio.refresh_from_db()
+        self.assertEqual(exercicio.nome, 'Supino declinado')
+
+    def test_rejeitar_nome_duplicado_ignorando_maiusculas(self):
+        from treinos.models import Exercicio
+
+        Exercicio.objects.create(
+            nome='Supino reto',
+            grupo_muscular=self.grupo,
+        )
+
+        r = self.client.post(
+            reverse('dashboard:exercicio_novo'),
+            self.dados_exercicio(nome='SUPINO RETO'),
+        )
+
+        self.assertEqual(r.status_code, 200)
+        self.assertIn('nome', r.context['form'].errors)
+        self.assertEqual(Exercicio.objects.count(), 1)
+
+    def test_inativar_e_reativar_exercicio(self):
+        from treinos.models import Exercicio
+
+        exercicio = Exercicio.objects.create(
+            nome='Crucifixo',
+            grupo_muscular=self.grupo,
+        )
+
+        r = self.client.post(
+            reverse('dashboard:exercicio_inativar', args=[exercicio.pk])
+        )
+        self.assertRedirects(r, reverse('dashboard:exercicios'))
+        exercicio.refresh_from_db()
+        self.assertFalse(exercicio.ativo)
+
+        r = self.client.post(
+            reverse('dashboard:exercicio_reativar', args=[exercicio.pk])
+        )
+        self.assertRedirects(r, reverse('dashboard:exercicios'))
+        exercicio.refresh_from_db()
+        self.assertTrue(exercicio.ativo)
+
+    def test_aluno_e_treinador_nao_acessam_exercicios(self):
+        from treinos.models import Exercicio
+
+        exercicio = Exercicio.objects.create(
+            nome='Remada baixa',
+            grupo_muscular=self.grupo,
+        )
+        aluno = criar_aluno()
+        treinador = criar_treinador()
+
+        urls = [
+            reverse('dashboard:exercicios'),
+            reverse('dashboard:exercicio_novo'),
+            reverse('dashboard:exercicio_editar', args=[exercicio.pk]),
+            reverse('dashboard:exercicio_inativar', args=[exercicio.pk]),
+            reverse('dashboard:exercicio_reativar', args=[exercicio.pk]),
+        ]
+
+        for usuario in (aluno.usuario, treinador.usuario):
+            self.client.force_login(usuario)
+            for url in urls:
+                with self.subTest(perfil=usuario.perfil, url=url):
+                    self.assertEqual(self.client.get(url).status_code, 403)

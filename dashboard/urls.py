@@ -43,7 +43,12 @@ urlpatterns = [
     path('planos/<int:pk>/editar/', views.plano_editar, name='plano_editar'),
     path('planos/<int:pk>/inativar/', views.plano_status, {'ativo': False}, name='plano_inativar'),
     path('planos/<int:pk>/reativar/', views.plano_status, {'ativo': True}, name='plano_reativar'),
-
+    # Exercícios (RF19)
+    path('exercicios/', views.exercicios, name='exercicios'),
+    path('exercicios/novo/', views.exercicio_novo, name='exercicio_novo'),
+    path('exercicios/<int:pk>/editar/', views.exercicio_editar, name='exercicio_editar'),
+    path('exercicios/<int:pk>/inativar/', views.exercicio_status, {'ativo': False}, name='exercicio_inativar'),
+    path('exercicios/<int:pk>/reativar/', views.exercicio_status, {'ativo': True}, name='exercicio_reativar'),
     # Frequência (RF20)
     path('frequencia/', presenca.registrar_frequencia, name='frequencia'),
 

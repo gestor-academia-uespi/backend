@@ -1,0 +1,37 @@
+﻿{% extends 'painel/base_painel.html' %}
+
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block topo_titulo %}{{ titulo }}{% endblock %}
+{% block topo_subtitulo %}
+    {% if exercicio %}Edite as informações do exercício{% else %}Preencha os dados para cadastrar um novo exercício{% endif %}
+{% endblock %}
+
+{% block corpo %}
+<section class="painel painel-form" style="margin-top:24px">
+    <form method="post" novalidate class="formulario">
+        {% csrf_token %}
+        {% include 'painel/_erros_form.html' %}
+
+        <div class="grade-form">
+            {% include 'painel/_campo.html' with campo=form.nome %}
+            {% include 'painel/_campo.html' with campo=form.grupo_muscular %}
+            <div class="largo">
+                {% include 'painel/_campo.html' with campo=form.forma_execucao %}
+            </div>
+            <div class="largo">
+                {% include 'painel/_campo.html' with campo=form.link_midia %}
+            </div>
+            <div class="largo">
+                {% include 'painel/_campo.html' with campo=form.ativo %}
+            </div>
+        </div>
+
+        <div class="acoes-form">
+            <button type="submit" class="btn btn-primario">
+                {% if exercicio %}Salvar alterações{% else %}Cadastrar exercício{% endif %}
+            </button>
+            <a class="btn btn-secundario" href="{% url 'dashboard:exercicios' %}">Cancelar</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

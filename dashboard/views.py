@@ -22,13 +22,13 @@ from planos import avisos as avisos_matricula
 from planos import servicos as matriculas_servico
 from planos.models import Matricula, Plano
 from treinos import avisos as avisos_ficha
-from treinos.models import FichaTreino
+from treinos.models import Exercicio, FichaTreino, GrupoMuscular
 
 from . import relatorios as consultas_relatorio
 from . import resumos
 from .atividades import atividades_recentes
 from .forms import (
-    AlunoForm, FiltroRelatorioForm, MatriculaForm, PlanoForm,
+    AlunoForm, ExercicioForm, FiltroRelatorioForm, MatriculaForm, PlanoForm,
     RenovacaoForm, TreinadorForm, VinculoForm,
 )
 
@@ -585,4 +585,119 @@ def plano_status(request, pk, ativo):
         'botao': 'Ativar' if ativo else 'Inativar',
         'botao_classe': 'btn-primario' if ativo else 'btn-perigo',
         'voltar': redirect('dashboard:planos').url,
+    })
+
+# ============================================================
+# Exercicios (RF19)
+# ============================================================
+
+@somente_administrador
+def exercicios(request):
+    """Lista e filtra os exercicios do catalogo."""
+    consulta = request.GET.get('q', '').strip()
+    grupo_id = request.GET.get('grupo', '')
+    situacao = request.GET.get('status', 'todos')
+
+    lista = Exercicio.objects.select_related('grupo_muscular').all()
+
+    if consulta:
+        lista = lista.filter(nome__icontains=consulta)
+
+    if grupo_id:
+        lista = lista.filter(grupo_muscular_id=grupo_id)
+
+    if situacao == 'ativos':
+        lista = lista.filter(ativo=True)
+    elif situacao == 'inativos':
+        lista = lista.filter(ativo=False)
+
+    return render(request, 'dashboard/exercicios.html', {
+        'exercicios': lista,
+        'grupos': GrupoMuscular.objects.all().order_by('nome'),
+        'q': consulta,
+        'grupo_selecionado': grupo_id,
+        'status': situacao,
+        'total_exercicios': Exercicio.objects.count(),
+        'total_ativos': Exercicio.objects.filter(ativo=True).count(),
+        'total_inativos': Exercicio.objects.filter(ativo=False).count(),
+    })
+
+
+@somente_administrador
+@require_http_methods(['GET', 'POST'])
+def exercicio_novo(request):
+    """Cadastra um exercicio no catalogo."""
+    form = ExercicioForm(request.POST or None)
+
+    if request.method == 'POST' and form.is_valid():
+        exercicio = form.save()
+        messages.success(
+            request,
+            f'Exerc\u00edcio "{exercicio.nome}" cadastrado com sucesso.'
+        )
+        return redirect('dashboard:exercicios')
+
+    return render(request, 'dashboard/exercicio_form.html', {
+        'form': form,
+        'titulo': 'Cadastrar exerc\u00edcio',
+    })
+
+
+@somente_administrador
+@require_http_methods(['GET', 'POST'])
+def exercicio_editar(request, pk):
+    """Edita um exercicio existente."""
+    exercicio = get_object_or_404(Exercicio, pk=pk)
+    form = ExercicioForm(request.POST or None, instance=exercicio)
+
+    if request.method == 'POST' and form.is_valid():
+        exercicio = form.save()
+        messages.success(
+            request,
+            f'Exerc\u00edcio "{exercicio.nome}" atualizado com sucesso.'
+        )
+        return redirect('dashboard:exercicios')
+
+    return render(request, 'dashboard/exercicio_form.html', {
+        'form': form,
+        'exercicio': exercicio,
+        'titulo': 'Editar exerc\u00edcio',
+    })
+
+
+@somente_administrador
+@require_http_methods(['GET', 'POST'])
+def exercicio_status(request, pk, ativo):
+    """Ativa ou inativa um exercicio sem apagar seu historico."""
+    exercicio = get_object_or_404(Exercicio, pk=pk)
+
+    if request.method == 'POST':
+        if exercicio.ativo == ativo:
+            messages.info(request, 'O exercicio ja estava nesta situacao.')
+        else:
+            exercicio.ativo = ativo
+            exercicio.save(update_fields=['ativo'])
+            situacao = 'ativado' if ativo else 'inativado'
+            messages.success(
+                request,
+                f'Exerc\u00edcio "{exercicio.nome}" {situacao} com sucesso.'
+            )
+
+        return redirect('dashboard:exercicios')
+
+    return render(request, 'painel/confirmar.html', {
+        'titulo': 'Ativar exercicio' if ativo else 'Inativar exercicio',
+        'pergunta': (
+            f'{"Ativar" if ativo else "Inativar"} '
+            f'o exercicio "{exercicio.nome}"?'
+        ),
+        'detalhes': (
+            'O exercicio ficara disponivel para novas fichas de treino.'
+            if ativo else
+            'O exercicio deixara de aparecer como opcao para novas fichas. '
+            'As fichas existentes serao preservadas.'
+        ),
+        'botao': 'Ativar' if ativo else 'Inativar',
+        'botao_classe': 'btn-primario' if ativo else 'btn-perigo',
+        'voltar': redirect('dashboard:exercicios').url,
     })
