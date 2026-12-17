@@ -11,7 +11,7 @@ VALIDADE_PADRAO_DIAS = 45
 
 def validade_padrao():
     """Retorna a data de validade padrão a partir de hoje. Usada como default da ficha."""
-    return timezone.now().date() + timedelta(days=VALIDADE_PADRAO_DIAS)
+    return timezone.localdate() + timedelta(days=VALIDADE_PADRAO_DIAS)
 
 
 class DiaSemana(models.IntegerChoices):
