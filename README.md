@@ -186,3 +186,10 @@ responsável pela interface e pelas funcionalidades de gestão.
 - E-mail, CPF, CREF e nome de grupo muscular são únicos no sistema.
 - Registros em uso (um exercício do catálogo, por exemplo) não podem ser excluídos
   indevidamente; o sistema prevê inativação no lugar da exclusão.
+
+
+### Registro administrativo de presença (RF20 e RN05)
+
+No painel do administrador, acesse `/painel/frequencia/` pelo menu Frequência. Selecione o aluno, a data e o horário local e confirme. O servidor exige matrícula vigente na data e impede registros futuros. Administradores e treinadores compartilham a mesma regra de unicidade por aluno e dia, garantida pelo banco. A tela é exclusiva do perfil administrador.
+
+Para verificar os novos testes: `python manage.py test dashboard.test_frequencia`. Para verificar regressões: `python manage.py test`. Execução local em 16/12/2026: 11/11 testes específicos e 167/167 testes completos após correção da validade de ficha para usar a data local. Evidências e matriz parcial em [docs/RF20_RN05.md](docs/RF20_RN05.md). Validação manual confirmada por Samilly: interface, registro válido, bloqueio por matrícula e duplicidade.

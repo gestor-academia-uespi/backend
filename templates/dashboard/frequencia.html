@@ -1,0 +1,29 @@
+{% extends 'painel/base_painel.html' %}
+{% block titulo %}Frequência{% endblock %}
+{% block topo_titulo %}Frequência{% endblock %}
+{% block topo_subtitulo %}Registro administrativo de presença{% endblock %}
+{% block corpo %}
+<div class="pagina-titulo">
+    <h1>Registrar presença</h1>
+    <p>Selecione o aluno, a data e o horário da presença.</p>
+</div>
+<section class="painel">
+    <h2>Dados da presença</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for campo in form %}
+        <div class="campo">
+            {{ campo.label_tag }}
+            {{ campo }}
+            {{ campo.errors }}
+        </div>
+        {% endfor %}
+        <p>É permitido apenas um registro por aluno a cada dia.</p>
+        <div class="acoes-form">
+            <a class="btn" href="{% url 'dashboard:inicio' %}">Cancelar</a>
+            <button class="btn btn-primario" type="submit">Confirmar presença</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

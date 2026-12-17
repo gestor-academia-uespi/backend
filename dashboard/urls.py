@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import views, presenca
 
 # Os templates em templates/dashboard/ chamam estas rotas pelo nome, ex.: {% url 'dashboard:alunos' %}
 app_name = 'dashboard'
@@ -36,6 +36,9 @@ urlpatterns = [
     path('matriculas/<int:pk>/trancar/', views.matricula_acao, {'acao': 'trancar'}, name='matricula_trancar'),
     path('matriculas/<int:pk>/cancelar/', views.matricula_acao, {'acao': 'cancelar'}, name='matricula_cancelar'),
     path('matriculas/<int:pk>/reativar/', views.matricula_acao, {'acao': 'reativar'}, name='matricula_reativar'),
+
+    # Frequência (RF20)
+    path('frequencia/', presenca.registrar_frequencia, name='frequencia'),
 
     # Avisos e relatórios (RF21)
     path('avisos/', views.avisos, name='avisos'),
