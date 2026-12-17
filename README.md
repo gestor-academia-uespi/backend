@@ -186,3 +186,10 @@ responsável pela interface e pelas funcionalidades de gestão.
 - E-mail, CPF, CREF e nome de grupo muscular são únicos no sistema.
 - Registros em uso (um exercício do catálogo, por exemplo) não podem ser excluídos
   indevidamente; o sistema prevê inativação no lugar da exclusão.
+
+
+### Registro administrativo de presença (RF20 e RN05)
+
+No painel do administrador, acesse `/painel/frequencia/` pelo menu Frequência. Selecione o aluno, a data e o horário local e confirme. O servidor exige matrícula vigente na data e impede registros futuros. Administradores e treinadores compartilham a mesma regra de unicidade por aluno e dia, garantida pelo banco. A tela é exclusiva do perfil administrador.
+
+Para verificar os novos testes: `python manage.py test dashboard.test_frequencia`. Para verificar regressões: `python manage.py test`. A execução deve ser confirmada antes da entrega.
