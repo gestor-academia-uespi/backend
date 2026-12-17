@@ -25,11 +25,13 @@ def momento_do_registro(data):
     return timezone.make_aware(datetime.combine(data, time(12, 0)))
 
 
-def registrar_presencas(alunos, data, registrado_por):
+def registrar_presencas(alunos, data, registrado_por, *, momento=None):
     """Registra presença em lote. Pula quem já tem presença no dia (RN05) e quem não tinha
     matrícula vigente na data (HU05). Tudo numa transação; o banco ainda garante 1 por dia."""
     resultado = ResultadoPresenca()
-    momento = momento_do_registro(data)
+    momento = momento_do_registro(data) if momento is None else momento
+    if timezone.is_naive(momento) or timezone.localtime(momento).date() != data:
+        raise ValueError('O horário deve corresponder à data da presença.')
     with transaction.atomic():
         for aluno in alunos:
             if not matricula_cobre_data(aluno, data):
