@@ -2,8 +2,6 @@
 
 Sistema web para gerenciamento de uma academia, desenvolvido com Python e Django. A aplicação organiza o acesso de administradores, treinadores e alunos, oferecendo recursos de gerenciamento de cadastros, planos, matrículas, fichas de treino e frequência.
 
-> **Atenção antes da entrega:** este README foi preparado a partir das informações disponíveis sobre as correções finais. Integre-o ao README já existente, preservando instruções específicas de instalação, dependências, estrutura de pastas e configurações que já estejam corretas no repositório.
-
 ## Perfis de acesso
 
 - **Administrador:** gerencia alunos, treinadores, planos, catálogo de exercícios, matrículas e frequência; consulta registros de auditoria.
