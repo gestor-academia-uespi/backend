@@ -61,13 +61,13 @@ O critério adotado é p95 menor ou igual a 2 segundos. Essa medição considera
 
 | Indicador | Resultado |
 |---|---|
-| Requisições medidas | [PREENCHER] |
-| Mínimo | [PREENCHER] |
-| Média | [PREENCHER] |
-| p95 | [PREENCHER] |
-| Máximo | [PREENCHER] |
-| Tamanho da página | [PREENCHER] |
-| Critério p95 ≤ 2 s | [ATENDIDO / NÃO ATENDIDO] |
+| Requisições medidas | [30] |
+| Mínimo | [7ms] |
+| Média | [7ms] |
+| p95 | [8ms] |
+| Máximo | [8ms] |
+| Tamanho da página | [4.2kb] |
+| Critério p95 ≤ 2 s | [ATENDIDO] |
 
 ### 5.7 RNF06 — Backup diário
 O backup diário não foi implementado nesta versão, pois foi tratado como opcional conforme orientação recebida do professor.
