@@ -24,7 +24,17 @@
             {% include 'painel/_campo.html' with campo=form.plano %}
             {% include 'painel/_campo.html' with campo=form.data_inicio %}
             {% endif %}
-            <div class="largo">{% include 'painel/_campo.html' with campo=form.consentimento_lgpd %}</div>
+            <div class="largo">
+                <h3 class="secao">Termo de consentimento (LGPD), versão {{ versao_termo }}</h3>
+                <details class="termo-caixa" {% if not aluno %}open{% endif %}>
+                    <summary>Ler o termo completo</summary>
+                    <div class="termo-lgpd">{% include 'accounts/_termo_lgpd_texto.html' %}</div>
+                </details>
+                {{ form.versao_termo }}
+                {% for erro in form.versao_termo.errors %}<small class="erro-campo">{{ erro }}</small>{% endfor %}
+                {% include 'painel/_campo.html' with campo=form.consentimento_lgpd %}
+                {% if aluno %}<small class="ajuda">Desmarcar registra a revogação do consentimento, com data e hora. Marcar de novo registra um novo aceite.</small>{% endif %}
+            </div>
         </div>
         <div class="acoes-form">
             <button type="submit" class="btn btn-primario">{% if aluno %}Salvar alterações{% else %}Cadastrar aluno{% endif %}</button>

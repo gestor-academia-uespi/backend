@@ -23,6 +23,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
+from accounts.lgpd import registrar_consentimento
 from accounts.models import Aluno, Treinador, Usuario
 from frequencia.models import Frequencia
 from planos.models import Matricula, Plano
@@ -190,6 +191,10 @@ class Command(BaseCommand):
             Aluno, {'usuario': usuario},
             {'cpf': dados['cpf'], 'data_nascimento': self.data(-9000),
              'telefone': '86 99999-0000', 'consentimento_lgpd': True})
+        # RNF03: os alunos de demonstração também têm o aceite registrado (data, hora e versão do termo).
+        if not aluno.consentimentos.exists():
+            registrar_consentimento(aluno, aceito=True)
+            self.criados += 1
 
         # Vínculos: só montados na primeira vez, para não repetir trocas a cada execução.
         if not aluno.vinculos.exists():

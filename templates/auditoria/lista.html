@@ -1,0 +1,51 @@
+{% extends 'painel/base_painel.html' %}
+{% load painel_tags %}
+{% block titulo %}Auditoria{% endblock %}
+{% block topo_titulo %}Auditoria{% endblock %}
+{% block topo_subtitulo %}Quem alterou matrículas, fichas de treino e frequência{% endblock %}
+{% block corpo %}
+<div class="pagina-titulo"><div><h2>Registros de auditoria</h2>
+    <p>{{ pagina.paginator.count }} registro{{ pagina.paginator.count|pluralize }}. Somente leitura: nada aqui pode ser alterado ou apagado.</p></div></div>
+
+<section class="painel">
+    <form method="get" class="filtros" role="search">
+        {% include 'painel/_erros_form.html' %}
+        <div class="campo pequeno"><label for="id_modelo">Tipo de registro</label>{{ form.modelo }}</div>
+        <div class="campo pequeno"><label for="id_operacao">Operação</label>{{ form.operacao }}</div>
+        <div class="campo"><label for="id_usuario">Responsável (e-mail)</label>{{ form.usuario }}</div>
+        <div class="campo pequeno"><label for="id_objeto">Id do registro</label>{{ form.objeto }}</div>
+        <div class="campo pequeno"><label for="id_de">De</label>{{ form.de }}</div>
+        <div class="campo pequeno"><label for="id_ate">Até</label>{{ form.ate }}</div>
+        <button type="submit" class="btn btn-secundario">Filtrar</button>
+        <a class="btn btn-secundario" href="{% url 'dashboard:auditoria' %}">Limpar</a>
+    </form>
+
+    {% if pagina %}
+    <div class="tabela-wrap"><table class="tabela">
+        <thead><tr><th>Data e hora</th><th>Responsável</th><th>Operação</th><th>Registro</th><th>Valores (antes → depois)</th></tr></thead>
+        <tbody>
+        {% for r in pagina %}
+        <tr>
+            <td class="sem-quebra">{{ r.criado_em|date:"d/m/Y H:i:s" }}</td>
+            <td>{{ r.usuario_email|default:"sistema" }}<small>{{ r.origem }}</small></td>
+            <td><span class="badge {% if r.operacao == 'CRIACAO' %}badge-ativa{% elif r.operacao == 'EXCLUSAO' %}badge-vencida{% else %}badge-trancada{% endif %}">{{ r.get_operacao_display }}</span></td>
+            <td>{{ r.modelo_rotulo }} nº {{ r.objeto_id }}<small>{{ r.objeto_repr }}</small></td>
+            <td>
+                {% for l in r.linhas %}
+                <div><strong>{{ l.campo }}:</strong>
+                    {% if r.operacao == 'CRIACAO' %}{{ l.depois }}{% elif r.operacao == 'EXCLUSAO' %}{{ l.antes }}{% else %}{{ l.antes }} → {{ l.depois }}{% endif %}</div>
+                {% endfor %}
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody></table></div>
+    {% if pagina.paginator.num_pages > 1 %}
+    <div class="acoes-form">
+        {% if pagina.has_previous %}<a class="btn btn-secundario btn-pequeno" href="?{{ consulta_params }}&pagina={{ pagina.previous_page_number }}">← Anterior</a>{% endif %}
+        <span class="texto-suave" style="align-self:center">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+        {% if pagina.has_next %}<a class="btn btn-secundario btn-pequeno" href="?{{ consulta_params }}&pagina={{ pagina.next_page_number }}">Próxima →</a>{% endif %}
+    </div>
+    {% endif %}
+    {% else %}{% include 'painel/_vazio.html' with texto='Nenhum registro de auditoria encontrado.' %}{% endif %}
+</section>
+{% endblock %}

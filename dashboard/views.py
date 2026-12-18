@@ -15,6 +15,7 @@ from django.views.decorators.http import require_http_methods
 
 from accounts import servicos as contas
 from accounts.consultas import filtrar_por_nome
+from accounts.lgpd import TERMO_VERSAO
 from accounts.models import Aluno, HistoricoVinculo, Treinador, Usuario
 from accounts.permissions import perfil_required
 from frequencia.models import Frequencia
@@ -104,7 +105,7 @@ def aluno_novo(request):
                 nome=dados['nome'], email=dados['email'], senha=dados['senha'], cpf=dados['cpf'],
                 data_nascimento=dados['data_nascimento'], telefone=dados['telefone'],
                 consentimento_lgpd=dados['consentimento_lgpd'], treinador=dados['treinador'],
-                plano=dados['plano'], data_inicio=dados['data_inicio'])
+                plano=dados['plano'], data_inicio=dados['data_inicio'], registrado_por=request.user)
         except ValidationError as erro:
             form.add_error(None, erro)
         except IntegrityError:
@@ -112,7 +113,7 @@ def aluno_novo(request):
         else:
             messages.success(request, f'Aluno {aluno} cadastrado com sucesso.')
             return redirect('dashboard:aluno_detalhe', pk=aluno.pk)
-    return render(request, 'dashboard/aluno_form.html', {'form': form, 'aluno': None})
+    return render(request, 'dashboard/aluno_form.html', {'form': form, 'aluno': None, 'versao_termo': TERMO_VERSAO})
 
 
 @somente_administrador
@@ -129,6 +130,7 @@ def aluno_detalhe(request, pk):
         'ficha': ficha,
         'total_presencas': presencas.count(),
         'ultima_presenca': presencas.first(),
+        'consentimento_atual': aluno.consentimentos.first(),  # o mais recente (aceite ou revogação)
     })
 
 
@@ -143,13 +145,14 @@ def aluno_editar(request, pk):
             contas.editar_aluno(
                 aluno, nome=dados['nome'], email=dados['email'], cpf=dados['cpf'],
                 data_nascimento=dados['data_nascimento'], telefone=dados['telefone'],
-                consentimento_lgpd=dados['consentimento_lgpd'], senha=dados['senha'])
+                consentimento_lgpd=dados['consentimento_lgpd'], senha=dados['senha'],
+                registrado_por=request.user)
         except IntegrityError:
             form.add_error(None, 'Já existe um cadastro com este e-mail ou CPF.')
         else:
             messages.success(request, 'Dados do aluno atualizados.')
             return redirect('dashboard:aluno_detalhe', pk=aluno.pk)
-    return render(request, 'dashboard/aluno_form.html', {'form': form, 'aluno': aluno})
+    return render(request, 'dashboard/aluno_form.html', {'form': form, 'aluno': aluno, 'versao_termo': TERMO_VERSAO})
 
 
 @somente_administrador

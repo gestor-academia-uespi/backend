@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     'planos',
     'treinos',
     'frequencia',
+    'auditoria',  # trilha de auditoria (RNF04)
     'dashboard',  # painel do administrador (interface Impulse Fit)
     'area_treinador',  # painel do treinador (/treinador/)
     'area_aluno',  # painel do aluno (/aluno/)
@@ -71,6 +72,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'auditoria.middleware.AuditoriaMiddleware',  # informa à auditoria quem está logado (RNF04)
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]

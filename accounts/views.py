@@ -6,6 +6,7 @@ from django.views.decorators.http import require_http_methods
 
 from .acesso import destino_apos_login, url_inicial
 from .forms import LoginForm
+from .lgpd import TERMO_VERSAO
 
 
 @require_http_methods(['GET', 'POST'])
@@ -42,3 +43,8 @@ def home(request):
     """Rota '/': abre direto o login. Quem já está logado vai para o painel do seu perfil
     (o redirecionamento é feito pela própria view entrar, sem duplicar código)."""
     return entrar(request)
+
+
+def termo_lgpd(request):
+    """Página pública com o texto completo do termo de consentimento LGPD (RNF03)."""
+    return render(request, 'accounts/termo_lgpd.html', {'versao': TERMO_VERSAO})

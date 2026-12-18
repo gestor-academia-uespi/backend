@@ -1,5 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+from django.utils.html import format_html_join
+from django.utils.safestring import mark_safe
 
 from .models import Aluno, HistoricoVinculo, Treinador, Usuario
 
@@ -35,6 +37,19 @@ class AlunoAdmin(admin.ModelAdmin):
     list_display = ['usuario', 'cpf', 'treinador', 'consentimento_lgpd']
     list_filter = ['treinador', 'consentimento_lgpd']
     search_fields = ['usuario__email', 'cpf']
+    # O aceite só muda pelo painel, que grava data, hora e versão do termo (RNF03).
+    # O histórico aparece aqui como texto somente leitura (os registros são imutáveis).
+    readonly_fields = ['consentimento_lgpd', 'historico_de_consentimento']
+
+    @admin.display(description='histórico de consentimento LGPD')
+    def historico_de_consentimento(self, obj):
+        if obj is None or obj.pk is None:
+            return '—'
+        registros = obj.consentimentos.all()
+        if not registros:
+            return 'Nenhum aceite registrado com data e versão.'
+        return format_html_join(
+            mark_safe('<br>'), '{}', ((str(r),) for r in registros))
 
     def save_model(self, request, obj, form, change):
         """Toda mudança de treinador feita aqui passa por Aluno.trocar_treinador(), para que

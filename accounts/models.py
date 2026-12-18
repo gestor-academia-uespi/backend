@@ -2,6 +2,8 @@ from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models, transaction
 from django.utils import timezone
 
+from config.imutavel import ImutavelMixin, ImutavelQuerySet
+
 
 class UsuarioManager(BaseUserManager):
     """Gerenciador que usa o e-mail como identificador de login."""
@@ -169,3 +171,31 @@ class HistoricoVinculo(models.Model):
 
     def __str__(self):
         return f'{self.aluno} → {self.treinador} (desde {self.data_inicio})'
+
+
+class ConsentimentoLGPD(ImutavelMixin, models.Model):
+    """Registro de cada aceite (ou revogação) do termo de consentimento LGPD (RNF03).
+
+    É imutável: um novo aceite ou revogação cria OUTRO registro, e os antigos ficam como prova.
+    Aluno.consentimento_lgpd guarda só a situação atual; o histórico, com data, hora e versão do termo,
+    fica aqui."""
+
+    aluno = models.ForeignKey(Aluno, on_delete=models.PROTECT, related_name='consentimentos')
+    aceito = models.BooleanField('aceito', help_text='Verdadeiro = aceite; falso = revogação.')
+    versao_termo = models.CharField('versão do termo', max_length=20)
+    hash_termo = models.CharField('hash do texto do termo (SHA-256)', max_length=64)
+    registrado_em = models.DateTimeField('data e hora do registro', default=timezone.now, editable=False)
+    registrado_por = models.ForeignKey(
+        Usuario, on_delete=models.SET_NULL, null=True, blank=True, related_name='+',
+        verbose_name='registrado por')
+
+    objects = ImutavelQuerySet.as_manager()
+
+    class Meta:
+        verbose_name = 'consentimento LGPD'
+        verbose_name_plural = 'consentimentos LGPD'
+        ordering = ['-registrado_em', '-pk']
+
+    def __str__(self):
+        situacao = 'aceite' if self.aceito else 'revogação'
+        return f'{situacao} de {self.aluno} (termo {self.versao_termo}) em {self.registrado_em:%d/%m/%Y %H:%M}'

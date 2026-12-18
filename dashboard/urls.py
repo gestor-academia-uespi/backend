@@ -1,5 +1,7 @@
 from django.urls import path
 
+from auditoria.views import lista as auditoria_lista
+
 from . import views, presenca
 
 # Os templates em templates/dashboard/ chamam estas rotas pelo nome, ex.: {% url 'dashboard:alunos' %}
@@ -55,6 +57,7 @@ urlpatterns = [
     # Avisos e relatórios (RF21)
     path('avisos/', views.avisos, name='avisos'),
     path('relatorios/', views.relatorios, name='relatorios'),
+    path('auditoria/', auditoria_lista, name='auditoria'),  # RNF04: consulta da trilha de auditoria
 
     # Módulos sem requisitos nem models: páginas informativas
     path('financeiro/', views.financeiro, name='financeiro'),

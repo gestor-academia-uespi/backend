@@ -7,7 +7,11 @@ Ninguém é excluído: a inativação usa usuario.is_active = False.
 
 from django.db import transaction
 
+from django.core.exceptions import ValidationError
+
 from planos.servicos import criar_matricula
+
+from .lgpd import registrar_consentimento
 
 from .models import Aluno, Treinador, Usuario
 
@@ -20,13 +24,17 @@ def separar_nome(nome_completo):
 
 @transaction.atomic
 def cadastrar_aluno(*, nome, email, senha, cpf, data_nascimento, telefone='', consentimento_lgpd,
-                    treinador=None, plano=None, data_inicio=None):
+                    treinador=None, plano=None, data_inicio=None, registrado_por=None):
+    # RNF03: sem aceite do termo não há cadastro (validado aqui também, não só no formulário).
+    if not consentimento_lgpd:
+        raise ValidationError('O consentimento LGPD é obrigatório para cadastrar o aluno.')
     primeiro, resto = separar_nome(nome)
     usuario = Usuario.objects.create_user(
         email=email, password=senha, perfil=Usuario.Perfil.ALUNO, first_name=primeiro, last_name=resto)
     aluno = Aluno.objects.create(
-        usuario=usuario, cpf=cpf, data_nascimento=data_nascimento, telefone=telefone,
-        consentimento_lgpd=consentimento_lgpd)
+        usuario=usuario, cpf=cpf, data_nascimento=data_nascimento, telefone=telefone)
+    # Grava o aceite (data, hora e versão do termo) na mesma transação do cadastro.
+    registrar_consentimento(aluno, aceito=True, registrado_por=registrado_por)
     if treinador is not None:
         aluno.trocar_treinador(treinador)  # grava o primeiro vínculo no histórico (RN03)
     if plano is not None:
@@ -35,16 +43,19 @@ def cadastrar_aluno(*, nome, email, senha, cpf, data_nascimento, telefone='', co
 
 
 @transaction.atomic
-def editar_aluno(aluno, *, nome, email, cpf, data_nascimento, telefone, consentimento_lgpd, senha=None):
+def editar_aluno(aluno, *, nome, email, cpf, data_nascimento, telefone, consentimento_lgpd, senha=None,
+                 registrado_por=None):
     usuario = aluno.usuario
     usuario.first_name, usuario.last_name = separar_nome(nome)
     usuario.email = email
     if senha:
         usuario.set_password(senha)
     usuario.save()
-    aluno.cpf, aluno.data_nascimento = cpf, data_nascimento
-    aluno.telefone, aluno.consentimento_lgpd = telefone, consentimento_lgpd
+    aluno.cpf, aluno.data_nascimento, aluno.telefone = cpf, data_nascimento, telefone
     aluno.save()
+    # Só registra quando o consentimento MUDOU (novo aceite ou revogação): editar outros dados não cria registro.
+    if consentimento_lgpd != aluno.consentimento_lgpd:
+        registrar_consentimento(aluno, aceito=consentimento_lgpd, registrado_por=registrado_por)
     return aluno
 
 

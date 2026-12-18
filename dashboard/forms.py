@@ -5,6 +5,7 @@ from django.contrib.auth import password_validation
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
+from accounts.lgpd import TERMO_VERSAO
 from accounts.models import Aluno, Treinador, Usuario
 from accounts.validators import (
     cpf_valido, formatar_cpf, normalizar_cref, somente_digitos, validar_cpf, validar_cref,
@@ -88,6 +89,9 @@ class AlunoForm(_CadastroPessoaForm):
     consentimento_lgpd = forms.BooleanField(
         label='O aluno leu e concorda com o termo de consentimento para tratamento dos dados pessoais (LGPD).',
         required=False)
+    # Versão do termo que estava na tela quando o admin marcou o aceite. Opcional: se vier e for diferente da
+    # versão atual, o aceite é recusado (a página ficou desatualizada).
+    versao_termo = forms.CharField(widget=forms.HiddenInput, required=False)
     # Só no cadastro novo (opcionais):
     treinador = forms.ModelChoiceField(label='Treinador responsável', queryset=Treinador.objects.none(),
                                        required=False, empty_label='— Definir depois —')
@@ -96,7 +100,7 @@ class AlunoForm(_CadastroPessoaForm):
     data_inicio = forms.DateField(label='Início da matrícula', widget=CAMPO_DATA, required=False)
 
     ORDEM = ['nome', 'email', 'senha', 'senha_confirmacao', 'cpf', 'data_nascimento', 'telefone',
-             'treinador', 'plano', 'data_inicio', 'consentimento_lgpd']
+             'treinador', 'plano', 'data_inicio', 'consentimento_lgpd', 'versao_termo']
 
     def __init__(self, *args, instance=None, **kwargs):
         super().__init__(*args, instance=instance, **kwargs)
@@ -114,7 +118,14 @@ class AlunoForm(_CadastroPessoaForm):
             self.fields['treinador'].queryset = Treinador.objects.filter(usuario__is_active=True).select_related('usuario')
             self.fields['plano'].queryset = Plano.objects.all()  # planos vêm do banco
             self.initial.setdefault('data_inicio', timezone.localdate())
+        self.initial.setdefault('versao_termo', TERMO_VERSAO)
         self.order_fields(self.ORDEM)
+
+    def clean_versao_termo(self):
+        versao = self.cleaned_data.get('versao_termo')
+        if versao and versao != TERMO_VERSAO:
+            raise ValidationError('O termo de consentimento foi atualizado. Recarregue a página e leia o novo texto.')
+        return TERMO_VERSAO
 
     def clean_cpf(self):
         bruto = self.cleaned_data['cpf']

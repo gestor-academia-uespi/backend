@@ -1,0 +1,8 @@
+{% extends 'painel/base_auth.html' %}
+{% block titulo %}Termo de consentimento LGPD{% endblock %}
+{% block auth_titulo %}Termo de consentimento (versão {{ versao }}){% endblock %}
+{% block auth_sub %}Leia com atenção antes de aceitar.{% endblock %}
+{% block auth_corpo %}
+<div class="termo-lgpd">{% include 'accounts/_termo_lgpd_texto.html' %}</div>
+<p class="auth-links"><a class="btn btn-secundario btn-largo" href="{% url 'accounts:entrar' %}">Voltar ao login</a></p>
+{% endblock %}

@@ -81,8 +81,10 @@ class ConstrutorFicha:
     def salvar(self):
         """Grava a ficha e seus dias/exercícios. Em ficha nova, a ativa anterior vai para o histórico (RN08)."""
         if self.ficha is None:
-            FichaTreino.objects.filter(aluno=self.aluno, situacao=FichaTreino.Situacao.ATIVA).update(
-                situacao=FichaTreino.Situacao.HISTORICO)
+            # Uma a uma (e não com .update()) para a mudança ATIVA -> HISTORICO entrar na auditoria.
+            for anterior in FichaTreino.objects.filter(aluno=self.aluno, situacao=FichaTreino.Situacao.ATIVA):
+                anterior.situacao = FichaTreino.Situacao.HISTORICO
+                anterior.save(update_fields=['situacao'])
             ficha = self.ficha_form.save(commit=False)
             ficha.aluno, ficha.treinador = self.aluno, self.treinador
             ficha.data_inicio = timezone.localdate()

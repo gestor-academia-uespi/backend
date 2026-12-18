@@ -4,6 +4,8 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 
+from auditoria.registro import registrar_criacoes
+
 from .models import DiaTreino, FichaTreino, ItemTreino
 
 
@@ -42,4 +44,6 @@ def renovar_ficha(ficha, treinador, data_validade, observacao=''):
                 repeticoes=item.repeticoes, carga_kg=item.carga_kg, descanso_s=item.descanso_s,
                 observacao=item.observacao))
         ItemTreino.objects.bulk_create(itens)
+        # bulk_create não dispara sinais: registra na auditoria os exercícios copiados para a nova ficha.
+        registrar_criacoes(ItemTreino.objects.filter(dia=novo_dia))
     return nova, ignorados

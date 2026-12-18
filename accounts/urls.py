@@ -13,6 +13,7 @@ urlpatterns = [
     path('entrar/', views.entrar, name='entrar'),
     path('sair/', views.sair, name='sair'),
     path('inicio/', views.inicio, name='inicio'),
+    path('termo-lgpd/', views.termo_lgpd, name='termo_lgpd'),
 
     # Recuperação de senha por e-mail (recursos nativos do Django)
     path('senha/recuperar/', auth_views.PasswordResetView.as_view(

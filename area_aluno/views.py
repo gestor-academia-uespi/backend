@@ -138,4 +138,5 @@ def dados(request):
         messages.success(request, 'Telefone atualizado.')
         return redirect('area_aluno:dados')
     return render(request, 'aluno/dados.html', {
-        'aluno': aluno, 'form': form, 'matricula': matricula_atual(aluno.matriculas.select_related('plano'))})
+        'aluno': aluno, 'form': form, 'matricula': matricula_atual(aluno.matriculas.select_related('plano')),
+        'consentimento_atual': aluno.consentimentos.first()})

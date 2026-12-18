@@ -30,7 +30,16 @@
         <div><dt>CPF</dt><dd>{{ aluno.cpf }}</dd></div>
         <div><dt>Data de nascimento</dt><dd>{{ aluno.data_nascimento|date:"d/m/Y" }}</dd></div>
         <div><dt>Telefone</dt><dd>{{ aluno.telefone|default:"—" }}</dd></div>
-        <div><dt>Consentimento LGPD</dt><dd>{% if aluno.consentimento_lgpd %}Sim{% else %}Não registrado{% endif %}</dd></div>
+        <div><dt>Consentimento LGPD</dt><dd>
+            {% if aluno.consentimento_lgpd %}Aceito{% else %}Não aceito{% endif %}
+            {% if consentimento_atual %}
+                <small class="texto-suave" style="display:block;margin-top:4px">
+                    {{ consentimento_atual.registrado_em|date:"d/m/Y H:i" }} · termo versão {{ consentimento_atual.versao_termo }}
+                </small>
+            {% elif aluno.consentimento_lgpd %}
+                <small class="texto-suave" style="display:block;margin-top:4px">Cadastro anterior ao registro de data e versão.</small>
+            {% endif %}
+        </dd></div>
         <div><dt>Treinador responsável</dt><dd>{% if aluno.treinador %}{{ aluno.treinador }}{% else %}Sem treinador{% endif %}</dd></div>
         <div><dt>Plano atual</dt><dd>{{ matricula_atual.plano.nome|default:"—" }}</dd></div>
         <div><dt>Situação da matrícula</dt><dd>{% include 'painel/_badge_matricula.html' with situacao=matricula_atual.situacao_efetiva %}</dd></div>

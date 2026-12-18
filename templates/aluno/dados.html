@@ -10,7 +10,8 @@
     <div><dt>Data de nascimento</dt><dd>{{ aluno.data_nascimento|date:"d/m/Y" }}</dd></div>
     <div><dt>Treinador</dt><dd>{{ aluno.treinador|default:"Não definido" }}</dd></div>
     <div><dt>Plano</dt><dd>{{ matricula.plano.nome }}</dd></div>
-    <div><dt>Matrícula</dt><dd>{% include 'painel/_badge_matricula.html' with situacao=matricula.situacao_efetiva %} até {{ matricula.data_vencimento|date:"d/m/Y" }}</dd></div></dl></section>
+    <div><dt>Matrícula</dt><dd>{% include 'painel/_badge_matricula.html' with situacao=matricula.situacao_efetiva %} até {{ matricula.data_vencimento|date:"d/m/Y" }}</dd></div>
+    <div><dt>Consentimento LGPD</dt><dd>{% if aluno.consentimento_lgpd %}Aceito{% else %}Não aceito{% endif %}{% if consentimento_atual %}<small class="texto-suave" style="display:block;margin-top:4px">{{ consentimento_atual.registrado_em|date:"d/m/Y H:i" }} · termo versão {{ consentimento_atual.versao_termo }} · <a href="{% url 'accounts:termo_lgpd' %}" target="_blank" rel="noopener">ler o termo</a></small>{% endif %}</dd></div></dl></section>
 <section class="painel painel-form"><h3>Contato</h3>
     <form method="post" novalidate class="formulario">{% csrf_token %}{% include 'painel/_erros_form.html' %}
         {% include 'painel/_campo.html' with campo=form.telefone %}
