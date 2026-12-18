@@ -18,8 +18,10 @@ from .middleware import requisicao_atual
 from .models import Operacao, RegistroAuditoria
 
 # Models auditados (label em minúsculas). Fichas = ficha + dias + exercícios da ficha.
+# Vínculo com treinador (RN03) também entra, pois o RNF04 do documento de requisitos o cita.
 MODELOS_AUDITADOS = {
     'planos.matricula': 'Matrícula',
+    'accounts.historicovinculo': 'Vínculo com treinador',
     'treinos.fichatreino': 'Ficha de treino',
     'treinos.diatreino': 'Dia da ficha',
     'treinos.itemtreino': 'Exercício da ficha',

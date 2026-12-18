@@ -49,8 +49,8 @@ Senha de todos os usuários fictícios: `demo12345` (e-mails em `@demo.academia.
 ## Tecnologias
 
 Python, Django 5.2, SQLite, HTML5, CSS3 e JavaScript quando necessário. Sem bibliotecas de
-frontend. O Django REST Framework está instalado (herdado da base do professor), mas não está
-em uso: o sistema é feito com Templates, Views e Forms tradicionais do Django.
+frontend. O sistema é feito com Templates, Views e Forms tradicionais do Django (uso autorizado
+pelo professor).
 
 ## Perfis de usuário
 
@@ -58,9 +58,9 @@ em uso: o sistema é feito com Templates, Views e Forms tradicionais do Django.
   frequência. Acesso condicionado a ter matrícula vigente.
 - **Treinador:** cadastra e gerencia seus próprios alunos, cria e edita fichas de treino,
   registra presença.
-- **Administrador:** cadastra alunos e treinadores, gerencia planos, matrículas, vínculos e o
-  catálogo de exercícios. Usa o painel `/admin/` do Django e, nas fases seguintes, telas
-  próprias para o que envolve regra de negócio.
+- **Administrador:** cadastra alunos e treinadores, gerencia planos, matrículas, vínculos, o
+  catálogo de exercícios e a presença de qualquer aluno, e consulta a auditoria. Tudo tem tela
+  própria no painel `/painel/`; o `/admin/` do Django fica como apoio técnico.
 
 ## Como entrar
 
@@ -79,8 +79,13 @@ senha use "Esqueci minha senha": em desenvolvimento o e-mail aparece no terminal
 | Administrador | `/painel/treinadores/` (+ `novo/`, `<id>/`, `editar/`, `inativar/`) | cadastro e gestão de treinadores (CREF validado) |
 | Administrador | `/painel/vinculos/` | vincular, trocar ou remover o treinador de um aluno |
 | Administrador | `/painel/matriculas/` (+ `nova/`, `editar/`, `renovar/`, `trancar/`, `cancelar/`, `reativar/`) | matrículas com filtros |
+| Administrador | `/painel/planos/` (+ `novo/`, `<id>/editar/`, `<id>/inativar/`, `<id>/reativar/`) | RF16: planos com filtro por nome e situação |
+| Administrador | `/painel/exercicios/` (+ `novo/`, `<id>/editar/`, `<id>/inativar/`, `<id>/reativar/`) | RF19: catálogo com grupo muscular, execução e link de mídia |
+| Administrador | `/painel/frequencia/` | RF20 e RN05: registrar presença de qualquer aluno, com data e hora, sem duplicar no dia |
+| Administrador | `/painel/auditoria/` | RNF04: consulta da trilha de auditoria, com filtros (somente leitura) |
 | Administrador | `/painel/avisos/`, `/painel/relatorios/` | avisos e relatórios do RF21 |
-| Administrador | `/admin/` | planos, catálogo de exercícios e grupos musculares (Django Admin) |
+| Administrador | `/admin/` | apoio técnico (grupos musculares, usuários); auditoria e consentimentos são somente leitura |
+| Público | `/termo-lgpd/` | texto do termo de consentimento LGPD (RNF03) |
 | Treinador | `/treinador/`, `/treinador/alunos/`, `/treinador/avisos/` | dashboard, seus alunos (RF07) e avisos de ficha |
 | Treinador | `/treinador/fichas/` (+ `aluno/<id>/nova/`, `<id>/`, `<id>/editar/`, `<id>/renovar/`) | montar, editar e renovar fichas por dia da semana |
 | Treinador | `/treinador/frequencia/` e `/treinador/frequencia/historico/` | presença em lote e histórico por período |
@@ -115,12 +120,15 @@ model para ele, e o sistema não mostra números inventados.
 ```bash
 python manage.py check
 python manage.py makemigrations --check
-python manage.py test        # 135 testes: 45 originais + os das telas
+python manage.py test        # suíte completa (inclui LGPD, auditoria e desempenho)
+python manage.py medir_treino_do_dia   # RNF05: tempo do treino do dia (precisa de criar_dados_demo)
 ```
 
 ## Configuração para publicação
 
-Por padrão o projeto roda em modo de desenvolvimento. Para publicar, defina variáveis de ambiente:
+Por padrão o projeto roda em modo de desenvolvimento. Para configurar, copie `.env.example` para `.env`
+(na raiz, ao lado do `manage.py`) e ajuste os valores; o `.env` não é versionado. Para publicar, defina as
+variáveis (no `.env` ou no ambiente):
 `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY=<chave longa e secreta>`, `DJANGO_ALLOWED_HOSTS=seu.dominio` e, para enviar
 e-mails de verdade, `DJANGO_EMAIL_BACKEND` e as configurações de SMTP. Com `DJANGO_DEBUG=0` sem chave secreta o
 sistema se recusa a iniciar. Nunca versione senhas ou chaves.
@@ -133,12 +141,13 @@ accounts/      Usuario, Treinador, Aluno, HistoricoVinculo; login e permissões
 treinos/       GrupoMuscular, Exercicio (catálogo), FichaTreino, DiaTreino, ItemTreino
 planos/        Plano, Matricula
 frequencia/    Frequencia
+auditoria/     trilha de auditoria (RNF04): model, sinais, middleware e tela de consulta
 dashboard/     painel do administrador (frontend Impulse Fit): views, formulários, relatórios
 area_treinador/ painel do treinador: dashboard, alunos e avisos
 area_aluno/    painel do aluno: treino do dia, ficha, histórico e bloqueio RN01
 templates/     globais (base, erros), painel/ (layout e componentes), registration/ e pastas por área
 static/        CSS e JavaScript globais, static/dashboard/ (painéis) e static/treinos/ (montagem da ficha)
-docs/          documento de requisitos do professor e guia da estrutura do backend
+docs/          requisitos do professor, matriz de requisitos e guia da estrutura do backend
 ```
 
 Para a modelagem completa do banco, os relacionamentos entre os apps e o que cada método e
@@ -175,7 +184,12 @@ responsável pela interface e pelas funcionalidades de gestão.
       o que falta ligar ao banco em [docs/INTEGRACAO_FRONTEND.md](docs/INTEGRACAO_FRONTEND.md).
 - [x] **Login, perfis, cadastros, vínculos, matrículas, fichas, frequência, avisos e relatórios** (telas
       e regras descritas acima).
-- [ ] **Auditoria (RNF04):** pendente de aprovação do mecanismo (não implementada).
+- [x] **Presença pelo administrador (RF20 e RN05), planos (RF16) e catálogo de exercícios (RF19):** telas
+      próprias no painel.
+- [x] **LGPD (RNF03):** termo versionado, aceite e revogação com data, hora, versão e hash do texto.
+- [x] **Auditoria (RNF04):** trilha imutável de matrículas, vínculos, fichas e frequência.
+- [x] **Desempenho (RNF05):** medido; veja [docs/MATRIZ_REQUISITOS.md](docs/MATRIZ_REQUISITOS.md).
+- [ ] **Backup diário (RNF06):** não implementado nesta entrega (declarado na matriz de requisitos).
 
 ## Regras de negócio já garantidas pelo backend
 
@@ -184,6 +198,7 @@ responsável pela interface e pelas funcionalidades de gestão.
 - Um aluno possui no máximo um vínculo aberto com um treinador por vez.
 - No máximo um registro de presença por aluno por dia.
 - E-mail, CPF, CREF e nome de grupo muscular são únicos no sistema.
+- Consentimentos LGPD e registros de auditoria são imutáveis: não se edita nem se apaga (nem pelo Django Admin).
 - Registros em uso (um exercício do catálogo, por exemplo) não podem ser excluídos
   indevidamente; o sistema prevê inativação no lugar da exclusão.
 
@@ -192,4 +207,4 @@ responsável pela interface e pelas funcionalidades de gestão.
 
 No painel do administrador, acesse `/painel/frequencia/` pelo menu Frequência. Selecione o aluno, a data e o horário local e confirme. O servidor exige matrícula vigente na data e impede registros futuros. Administradores e treinadores compartilham a mesma regra de unicidade por aluno e dia, garantida pelo banco. A tela é exclusiva do perfil administrador.
 
-Para verificar os novos testes: `python manage.py test dashboard.test_frequencia`. Para verificar regressões: `python manage.py test`. Execução local em 16/12/2026: 11/11 testes específicos e 167/167 testes completos após correção da validade de ficha para usar a data local. Evidências e matriz parcial em [docs/RF20_RN05.md](docs/RF20_RN05.md). Validação manual confirmada por Samilly: interface, registro válido, bloqueio por matrícula e duplicidade.
+Para verificar os novos testes: `python manage.py test dashboard.test_frequencia`. Para verificar regressões: `python manage.py test`. Evidências em [docs/RF20_RN05.md](docs/RF20_RN05.md); matriz completa em [docs/MATRIZ_REQUISITOS.md](docs/MATRIZ_REQUISITOS.md). Validação manual confirmada pela integrante Samilly: interface, registro válido, bloqueio por matrícula e duplicidade.

@@ -27,6 +27,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 #   DJANGO_SECRET_KEY=...     chave secreta (obrigatória quando DJANGO_DEBUG=0)
 #   DJANGO_ALLOWED_HOSTS=a.com,b.com   hosts permitidos (em produção)
 # Sem nenhuma variável, o projeto roda em modo de desenvolvimento, como antes.
+# Se existir um arquivo .env na raiz (copie de .env.example), suas linhas CHAVE=valor entram como variáveis
+# de ambiente. Variáveis já definidas no sistema têm prioridade. O .env nunca é versionado.
+_arquivo_env = BASE_DIR / '.env'
+if _arquivo_env.is_file():
+    for _linha in _arquivo_env.read_text(encoding='utf-8').splitlines():
+        _linha = _linha.strip()
+        if _linha and not _linha.startswith('#') and '=' in _linha:
+            _chave, _valor = _linha.split('=', 1)
+            os.environ.setdefault(_chave.strip(), _valor.strip().strip('"\''))
+
 DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
 
 _CHAVE_DE_DESENVOLVIMENTO = 'django-insecure-chave-somente-para-desenvolvimento-local'

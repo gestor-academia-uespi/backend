@@ -358,3 +358,30 @@ class IntegridadeEPermissoesTests(TestCase):
         antes = RegistroAuditoria.objects.count()
         matriculas.trancar_matricula(self.aluno.matriculas.get())
         self.assertEqual(RegistroAuditoria.objects.count(), antes + 1)
+
+
+class VinculoAuditadoTests(TestCase):
+    """RNF04 também cita o vínculo com o treinador (RN03): trocas ficam na trilha."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.t1 = criar_treinador()
+        cls.t2 = criar_treinador('t2@teste.com', '000002-G/PI')
+        cls.aluno = criar_aluno()
+
+    def test_definir_e_trocar_treinador_sao_auditados(self):
+        self.aluno.trocar_treinador(self.t1)
+        criado = logs('accounts.historicovinculo').get()
+        self.assertEqual(criado.operacao, Operacao.CRIACAO)
+        self.assertEqual(criado.dados_depois['treinador_id'], self.t1.pk)
+
+        self.aluno.trocar_treinador(self.t2)
+        # o vínculo antigo foi fechado (alteração só de data_fim) e o novo foi criado
+        self.assertEqual(logs('accounts.historicovinculo', operacao=Operacao.CRIACAO).count(), 2)
+        fechado = logs('accounts.historicovinculo', operacao=Operacao.ALTERACAO).get()
+        self.assertEqual(list(fechado.dados_depois), ['data_fim'])
+
+    def test_trocar_para_o_mesmo_treinador_nao_gera_registro(self):
+        self.aluno.trocar_treinador(self.t1)
+        self.aluno.trocar_treinador(self.t1)
+        self.assertEqual(logs('accounts.historicovinculo').count(), 1)
